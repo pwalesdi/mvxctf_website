@@ -9,7 +9,10 @@ The page's <script> holds four generated lines: `const DATA = ...;`, `const M = 
     python3 source/build_xc_records.py           print the four lines
 
 DATA.app (the Years at State strip) and M (the multiple-year qualifiers) come from the qualifiers file;
-DATA.teams, DATA.ind, T and WP come from the results. Standard library only. Run it from anywhere. The inputs, the rules and the errors are
+DATA.teams, DATA.ind, T and WP come from the results. A team time is the timer's own published total
+where the published-totals file holds one, and otherwise the five times added and rounded up from the
+timer's threshold (ROUND_UP_FROM; the timers file says who timed each meet and year).
+Standard library only. Run it from anywhere. The inputs, the rules and the errors are
 described in source/data/README.md. A data problem stops it with exit status 2 and a
 message naming the file and line; it never fills in a missing value.
 """
@@ -18,8 +21,10 @@ import collections
 import csv
 import difflib
 import json
+import math
 import re
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -29,9 +34,24 @@ STATE_CSV = DATA_DIR / "mv_cif_state_xc_individuals.csv"
 WOODWARD_CSV = DATA_DIR / "mv_woodward_park_all_marks.csv"
 TEAM_PLACES_CSV = DATA_DIR / "mv_cif_state_xc_team_places.csv"
 QUALIFIERS_CSV = DATA_DIR / "mv_cif_state_xc_qualifiers.csv"
+PUBLISHED_CSV = DATA_DIR / "mv_team_times_published.csv"
+TIMERS_CSV = DATA_DIR / "mv_woodward_park_timers.csv"
+
+# A computed team time rounds the five printed times up from X: a sum that is a whole second stays, and any
+# other rounds up once its fraction reaches X. X is the timer's own, from how its published totals relate to
+# its printed times across whole meets (source/data/README.md, "Team time"). The average follows the same rule.
+ROUND_UP_FROM = {
+    "Finished Results": Fraction(0),   # prints the tenths it holds and rounds their sum up (Clovis 2022 and 2026)
+    "Record Timing": Fraction(3, 10),  # keeps finer times, prints each rounded up, rounds the finer sum up (State 2026)
+}
+# Timer not established: take the printed times as the timer's own, since only evidence like Record Timing's
+# shows hidden digits, and round up as both known timers do.
+DEFAULT_TIMER = "Finished Results"
 
 STATE_MEET = "CIF State"            # meet_short of the CIF State rows in the Woodward Park file
 DIVISIONS = {"Division I": 1, "Division II": 2, "Division III": 3, "Division IV": 4, "Division V": 5}
+DIVISION_NAMES = {v: k for k, v in DIVISIONS.items()}
+TOTAL = re.compile(r"(?:(\d+):)?(\d{1,2}):(\d{2})")  # a published team total, h:mm:ss or m:ss
 COMPUTED = "(div place computed)"   # in the State file's `source`: the place is calculated, shown with *
 SUB_20 = 1200.0                     # DATA.ind holds the State runs faster than 20:00
 TEAM_MIN = 5                        # five finishers in one race make a team score; five qualifiers, a team trip
@@ -91,13 +111,70 @@ def clock(total):
     return f"{total // 60}:{total % 60:02d}"
 
 
-def team_score(times):
-    """The five fastest times (already in time order): total rounded half-to-even, and the average.
+def round_up_from(value, x):
+    """Whole seconds from an exact value: as it is if it's whole, otherwise rounded up once its fraction
+    reaches x, and down before that. With x = 0 that is plain rounding up."""
+    n = math.floor(value)
+    f = value - n
+    return n if f == 0 else n + (1 if f >= x else 0)
 
-    round() is Python's, which rounds .5 to the even number: the 2016 Clovis boys' 4914.5 is 4914.
+
+def team_score(times, x, published=None):
+    """The five fastest times (already in time order): the team total and the average, in whole seconds.
+
+    The total is the timer's own published total when there is one (published = (seconds, where)), and
+    otherwise the five times as printed, added and rounded up from x, the timer's threshold (ROUND_UP_FROM).
+    The sum is exact (Fraction, not float): floating-point addition can land a hair above a whole second
+    and round it up a second too far, which is what Finished Results' own totals do twice at Clovis 2026.
+    The average is the total divided by five, rounded up from the same x.
     """
-    total = round(sum(times[:TEAM_MIN]))
-    return total, clock(total), clock(round(total / TEAM_MIN))
+    printed = sum(Fraction(repr(t)) for t in times[:TEAM_MIN])
+    if published is None:
+        total = round_up_from(printed, x)
+    else:
+        total, where, _ = published
+        # A timer's total comes from the same five runs, rounded up from the printed tenths (Finished
+        # Results) or from finer times it doesn't print (Record Timing), so it's within a second of their
+        # printed sum. Anything else is a typing error or a different five runners.
+        if not printed - 1 < total <= printed + 1:
+            raise DataError(f"{where}: published total {clock(total)} is more than a second from the five "
+                            f"printed times, which add up to {float(printed):.2f} seconds")
+    return total, clock(total), clock(round_up_from(Fraction(total, TEAM_MIN), x))
+
+
+def timers(rows):
+    """The timer of each Woodward Park meet and year whose timer is established, keyed by (year, meet_short)."""
+    out = {}
+    for n, t in rows:
+        where = f"{TIMERS_CSV.name} line {n}"
+        key = (whole(t["year"], "year", where), t["meet_short"])
+        if t["timer"] not in ROUND_UP_FROM:
+            raise DataError(f"{where}: timer {t['timer']!r} has no rounding rule; the generator knows "
+                            f"{', '.join(ROUND_UP_FROM)} (add one to ROUND_UP_FROM only with evidence of how it rounds)")
+        if not t["evidence"].strip():
+            raise DataError(f"{where}: evidence is empty (how we know who timed it)")
+        if key in out:
+            raise DataError(f"{where}: a second timer for {key[1]} {key[0]}, after {out[key][1]}")
+        out[key] = (t["timer"], where)
+    return out
+
+
+def published_totals(rows):
+    """The timers' own team totals, keyed by (year, meet_short, race, gender), as (seconds, where)."""
+    totals = {}
+    for n, p in rows:
+        where = f"{PUBLISHED_CSV.name} line {n}"
+        key = (whole(p["year"], "year", where), p["meet_short"], p["race"], gender(p["gender"], where))
+        m = TOTAL.fullmatch(p["total"].strip())
+        if not m:
+            raise DataError(f"{where}: total is {p['total']!r}, not h:mm:ss or m:ss")
+        if not p["source"].strip():
+            raise DataError(f"{where}: source is empty (where the published total is printed)")
+        if key in totals:
+            raise DataError(f"{where}: a second total for {key[0]} {key[1]} {key[2]} {key[3]}, after {totals[key][1]}")
+        h, mi, s = m.groups()
+        totals[key] = ((int(h or 0) * 60 + int(mi)) * 60 + int(s), where, p["timer"])
+    return totals
 
 
 def state_runs(state_rows, wood_rows):
@@ -192,9 +269,24 @@ def qualifiers(qual_rows, runs):
     return quals
 
 
-def build(state_rows, wood_rows, place_rows, qual_rows):
+def build(state_rows, wood_rows, place_rows, qual_rows, pub_rows, timer_rows):
     runs = state_runs(state_rows, wood_rows)
     quals = qualifiers(qual_rows, runs)
+    published, pub_used = published_totals(pub_rows), set()
+    timer_of = timers(timer_rows)
+
+    def x_for(y, meet):
+        """The rounding threshold for a meet and year: its timer's, or the default's where it isn't known."""
+        known = timer_of.get((y, meet))
+        return ROUND_UP_FROM[known[0] if known else DEFAULT_TIMER]
+
+    # A published total names its timer; the timers file must say the same for that meet and year.
+    for (y, meet, race, g), (_, where, timer) in published.items():
+        known = timer_of.get((y, meet))
+        if known is None:
+            raise DataError(f"{where}: {meet} {y} has no row in {TIMERS_CSV.name}; add its timer, {timer!r}, there")
+        if known[0] != timer:
+            raise DataError(f"{where}: timer {timer!r}, but {known[1]} gives {known[0]!r} for {meet} {y}")
 
     # DATA.ind: every State run under 20:00.
     ind = []
@@ -228,7 +320,8 @@ def build(state_rows, wood_rows, place_rows, qual_rows):
             raise DataError(f"{TEAM_PLACES_CSV.name}: no place for the {y} {g} team (division {div}, "
                             f"{len(rows)} runners)")
         matched.add((g, y, div))
-        total, tt, avg = team_score([r["ts"] for r in rows])
+        total, tt, avg = team_score([r["ts"] for r in rows], x_for(y, STATE_MEET),
+                                    published.get((y, STATE_MEET, DIVISION_NAMES[div], g)))
         teams.append({"g": g, "y": y, "div": div, "place": places[(g, y, div)][0],
                       "calc": any(r["calc"] for r in rows), "tt": tt, "ts": total, "avg": avg,
                       "top": [r["n"] for r in rows[:TEAM_MIN]], "more": [r["n"] for r in rows[TEAM_MIN:]]})
@@ -280,10 +373,16 @@ def build(state_rows, wood_rows, place_rows, qual_rows):
         if len(rows) < TEAM_MIN:
             continue
         rows = sorted(rows, key=lambda x: x[0])
-        total, tt, avg = team_score([ts for ts, _ in rows])
+        pub_used.add((y, meet, race, g))
+        total, tt, avg = team_score([ts for ts, _ in rows], x_for(y, meet), published.get((y, meet, race, g)))
         team_times.append({"y": y, "m": meet, "race": race, "g": g, "tt": tt, "ts": total, "avg": avg,
                            "n": len(rows), "top": [w["name"] for _, w in rows[:TEAM_MIN]]})
     team_times.sort(key=lambda t: (t["ts"], t["y"]))
+    for key, (_, where, _timer) in published.items():
+        if key not in pub_used:
+            raise DataError(f"{where}: no Woodward Park race with {TEAM_MIN} or more Mustangs for "
+                            f"{key[0]} {key[1]} {key[2]} {key[3]} (year, meet_short, race and gender must match "
+                            f"{WOODWARD_CSV.name} exactly)")
 
     # WP: every Woodward Park mark. Boys first, then time; equal times keep the file's row order.
     marks = []
@@ -307,7 +406,9 @@ def generate():
                                    "time_seconds", "place"])
     places = read_csv(TEAM_PLACES_CSV, ["year", "gender", "division", "place"])
     quals = read_csv(QUALIFIERS_CSV, ["year", "gender", "name", "grade"])
-    data = build(state, wood, places, quals)
+    pub = read_csv(PUBLISHED_CSV, ["year", "meet_short", "race", "gender", "total", "timer", "source"])
+    tim = read_csv(TIMERS_CSV, ["meet_short", "year", "timer", "evidence"])
+    data = build(state, wood, places, quals, pub, tim)
     return {k: f"{INDENT[k]}const {k} = {json.dumps(v)};" for k, v in data.items()}
 
 
