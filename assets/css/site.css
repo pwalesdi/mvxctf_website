@@ -676,7 +676,7 @@ figcaption .photo-credit{display:block;margin-top:2px;font-family:var(--display)
 /* The credit (photos.js) lies across the photo's foot, as on the coach photos, so a credited photo takes no more room
    than a bib card. The caption's name, place and time are for screen readers; the card prints them under the photo. */
 .runner .r-photo figcaption{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 6px;background:linear-gradient(0deg,rgba(10,7,6,.62),rgba(10,7,6,0))}
-.runner .r-photo .photo-credit{margin:0;color:rgba(255,255,255,.92);font-size:.625rem}
+.runner .r-photo .photo-credit{margin:0;color:rgba(255,255,255,.92);font-size:.5625rem;letter-spacing:.03em}
 /* No race frame yet: her bib number, set like a race number, on the dark of the page's opening. */
 .runner .r-bib{aspect-ratio:2/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45em;background:var(--ink);container-type:inline-size}
 .runner .r-bib::before{content:"Bib";font-family:var(--display);font-stretch:88%;font-weight:700;font-size:max(.5625rem,8cqw);letter-spacing:.18em;text-transform:uppercase;color:rgba(245,240,237,.6)}
@@ -687,18 +687,23 @@ figcaption .photo-credit{display:block;margin-top:2px;font-family:var(--display)
 .runner .r-time{color:var(--ink)}
 @media (max-width:999px){.runners{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:599px){
-  .runners{grid-template-columns:1fr;gap:8px}
-  .runner{display:grid;grid-template-columns:4.6em minmax(0,1fr);column-gap:12px;row-gap:2px;align-items:baseline;padding:12px 14px}
+  /* Phones: one list, not seven cards. A single panel, a row per runner divided by hairlines. Her picture (photo or
+     bib card) is a square at the row's left, 42% of its width, from the top of the frame, head to about the knees,
+     so her face and bib read; the crop rule puts every head at the same height. Place, name, time and grade beside it. */
+  .runners{grid-template-columns:1fr;gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .runner{display:grid;grid-template-columns:4.6em minmax(0,1fr);column-gap:12px;row-gap:2px;align-items:baseline;padding:12px 14px;border:0;border-radius:0}
+  .runner + .runner{border-top:1px solid var(--line)}
   .runner .r-pl{grid-row:1 / span 2;font-size:1.75rem}
   .runner .r-meta{flex-direction:row;gap:0}
   .runner .r-grade::before{content:"\00B7";margin:0 .5em}
-  .runner:has(.r-photo){grid-template-columns:56px 4.6em minmax(0,1fr);align-items:center}
-  .runner .r-photo{grid-row:1 / span 2;margin:-12px 0 -12px -14px}
-  /* the thumbnail is too narrow to carry the credit, so it sits in the row's bottom right corner */
-  .runner{position:relative}
-  .runner .r-photo{position:static}
-  .runner .r-photo figcaption{left:auto;right:12px;bottom:6px;padding:0;background:none}
-  .runner .r-photo .photo-credit{color:var(--ink-3);font-size:.5625rem}
+  .runner:has(.r-photo){grid-template-columns:min(42%,160px) minmax(0,1fr);grid-template-rows:1fr auto auto auto 1fr;column-gap:14px;padding:0 14px 0 0}
+  .runner .r-photo{grid-column:1;grid-row:1 / -1;margin:0}
+  .runner .r-photo img,.runner .r-bib{aspect-ratio:1/1}
+  .runner .r-photo img{object-position:50% 0%}
+  .runner .r-photo figcaption{padding:14px 6px 5px}
+  .runner:has(.r-photo) .r-pl{grid-column:2;grid-row:2;font-size:2rem}
+  .runner:has(.r-photo) .r-name{grid-column:2;grid-row:3}
+  .runner:has(.r-photo) .r-meta{grid-column:2;grid-row:4}
 }
 .road{list-style:none;margin:18px 0 0;padding:0;border-top:1px solid var(--line)}
 .road li{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:4px 18px;padding:14px 0;border-bottom:1px solid var(--line)}
