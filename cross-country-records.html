@@ -139,10 +139,10 @@
   <section aria-labelledby="h-state">
     <h2 id="h-state">Monte Vista at State</h2>
     <div class="stats">
+      <div class="stat"><div class="n">1<small>st</small></div><div class="l">State champions</div><div class="s">Girls, Division II, 2026 · 131 points, 1:32:30</div></div>
       <div class="stat"><div class="n">13</div><div class="l">Straight girls team trips</div><div class="s">Every state meet from 2013 through 2026</div></div>
       <div class="stat"><div class="n">2<small>nd</small></div><div class="l">Brooke Starn, 2015</div><div class="s">Division I · 17:22.6, fastest in school history</div></div>
       <div class="stat"><div class="n">6<small>th</small></div><div class="l">Ethan Miller, 2022</div><div class="s">Division II · 15:15.5, fastest in school history</div></div>
-      <div class="stat"><div class="n">5<small>th</small></div><div class="l">Best team finish</div><div class="s">Girls in 2015 (D1) and 2016 (D2)</div></div>
       <div class="stat"><div class="n">27</div><div class="l">Team appearances</div><div class="s">19 girls, 8 boys</div></div>
       <div class="stat"><div class="n">130</div><div class="l">State qualifiers</div><div class="s">79 girls, 51 boys · 7 went all four years</div></div>
     </div>
@@ -222,9 +222,9 @@
   <div class="notes">
     <details>
       <summary>About this data</summary>
-    <p>Place is the finish within the athlete's division race. Places marked * (2022–2025) are calculated from the published finish times; all others are official.</p>
+    <p>Place is the finish within the athlete's division race. Places marked * (2022–2025) are calculated from the published finish times; all others, 2026 included, are official.</p>
     <p>The # column ranks each time against every Monte Vista run at State, boys and girls separately.</p>
-    <p>Sources: Monte Vista historical State file (1987–2014), Record Timing results (2015–2021), CIF State combined results (2022–2025), athletic.net team results (Clovis, Rough Rider, NXR).</p><p>Woodward Park invitational marks come from athletic.net, which has Monte Vista at the Clovis Invitational in 2002–2006, 2014, 2016–2019 and 2022–2026. Times are shown to the precision each meet published: whole seconds before 2007, hundredths in 2014.</p>
+    <p>Sources: Monte Vista historical State file (1987–2014), Record Timing results (2015–2021 and 2026), CIF State combined results (2022–2025), athletic.net team results (Clovis, Rough Rider, NXR).</p><p>Woodward Park invitational marks come from athletic.net, which has Monte Vista at the Clovis Invitational in 2002–2006, 2014, 2016–2019 and 2022–2026. Times are shown to the precision each meet published: whole seconds before 2007, hundredths in 2014.</p>
     </details>
   </div>
 </div>
@@ -274,8 +274,8 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":
 const placeCell = (pl, div, calc) => pl ? `<span class="place"><b>${ord(pl)}</b> <span class="d">D${roman(div)}${calc ? "*" : ""}</span></span>` : "";
 // Ties: a list cut to its first n never ends inside a tie. Entries level with the nth
 // (same(nth, next) true: the same place, or the same time) all stay, so the list can run
-// past n. Every cut on this page goes through here: top state finishes (10), boys
-// individual times (50) and the Woodward Park top 100. Tied entries also share a rank
+// past n. Every cut by count on this page goes through here: top state finishes (10)
+// and the Woodward Park top 100 (the individual times are cut by time). Tied entries also share a rank
 // number in every ranked table, so a highlight by rank (top 10, top 5) can't split a tie.
 const cutAt = (rows, n, same) => { let k = Math.min(n, rows.length); while (k < rows.length && same(rows[k - 1], rows[k])) k++; return rows.slice(0, k); };
  
@@ -408,15 +408,14 @@ function renderTeams(){
   document.querySelector("#teamTbl tbody").innerHTML = rows.map(t =>
     `<tr><td class="mono">${t.y}</td><td><span class="pill ${t.g === "Girls" ? "g" : "b"}">${t.g}</span></td><td>${placeCell(t.place, t.div, t.calc)}</td><td class="mono num">${t.tt}</td><td class="mono num">${t.avg}</td><td class="scor">${t.top.map(esc).join(", ")}</td></tr>`).join("");
 }
-// Caption follows the gender toggle. Boys show only the 50 fastest State
-// performances (a fixed count, by decision, not a time cutoff), and any tied with
-// the 50th (cutAt). The caption says so: until November 2026 it read "under 17
-// minutes", which hid one sub-17 run then and six once the 2026 boys were in.
-const IND_CAPTION = { Girls: "Every performance under 20 minutes.", Boys: "The 50 fastest performances." };
-const IND_LIMIT = { Boys: 50 };
+// Caption follows the gender toggle. Both lists are time cuts, so the caption is
+// true by construction: girls under 20:00, boys under 17:00 (IND_UNDER, seconds).
+// A time cut can't end inside a tie. Until November 2026 the boys' list was the
+// 50 fastest under this same caption, which hid one sub-17 run, then six.
+const IND_CAPTION = { Girls: "Every performance under 20 minutes.", Boys: "Every performance under 17 minutes." };
+const IND_UNDER = { Girls: 1200, Boys: 1020 };
 function renderInd(){
-  let rows = DATA.ind.filter(r => r.g === state.ig);
-  if (IND_LIMIT[state.ig]) rows = cutAt(rows.slice().sort((a,b) => a.ts - b.ts || a.y - b.y), IND_LIMIT[state.ig], (a, b) => a.ts === b.ts);
+  let rows = DATA.ind.filter(r => r.g === state.ig && r.ts < IND_UNDER[state.ig]);
   rows.sort(state.is === "time" ? (a,b) => a.ts - b.ts || a.y - b.y : (a,b) => b.y - a.y || a.ts - b.ts);
   document.querySelector("#indTbl tbody").innerHTML = rows.map(r =>
     `<tr class="${r.rank <= 10 ? "top10" : ""}"><td class="rank num">${r.rank}</td><td class="name">${esc(r.n)}</td><td>${grade(r.gr)}</td><td class="mono">${r.y}</td><td class="mono num">${r.t}</td><td>${placeCell(r.pl, r.div, r.calc)}</td></tr>`).join("");
