@@ -701,7 +701,8 @@ figcaption .photo-credit{display:block;margin-top:2px;font-family:var(--display)
    README, "Dated cleanups": remove this block with the takeover markup. The page ships with the takeover shown and the
    hero hidden, so it holds without JavaScript; from December 6 the inline script in index.html's <head> sets
    html.takeover-off, which reverses it with no deploy. STATE CHAMPIONS leads, bigger than the names, so the first
-   second says what happened; "1st of 24 teams" says it was a team title before the places do. */
+   second says what happened; "Monte Vista girls" says it was a team title before the places do, and "First time in school
+   history" says what it means ("1st of 24 teams" read like a field size). */
 .takeover{background:#0E0B0A;color:#F5F0ED;min-height:calc(100svh - 83px);display:flex;align-items:center;padding-block:clamp(20px,3vw,36px)}
 .takeover > .wrap{width:100%}
 .takeover + .hero{display:none}
