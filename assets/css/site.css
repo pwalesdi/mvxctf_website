@@ -646,3 +646,53 @@ figcaption .photo-credit{display:block;margin-top:2px;font-family:var(--display)
 .race-table tr.race-aside td{color:var(--ink-2);font-weight:400}
 /* Clearance page dates: the labels are long, so on phones each one sits above its date instead of squeezing it onto two lines. */
 @media (max-width:480px){.facts.stack{grid-template-columns:minmax(0,1fr);row-gap:2px}.facts.stack dd + dt{margin-top:10px}}
+
+/* ---------- State champions page (/state-champions/) ----------
+   A dark opening with the podium photo whole, then the result, the seven runners, the road there, the photos.
+   The seven get equal weight: one card each, the same size, in finish order. A card takes an optional
+   <figure class="r-photo"> as its first child: add one to all seven together once a race frame exists for every
+   runner (README, "State champions page"); the cards hold their layout with or without. */
+.champ-open{background:#0E0B0A;color:#F5F0ED;padding-block:clamp(28px,4vw,52px)}
+.champ-open .eyebrow{color:#F3798A}
+.champ-h{margin:.12em 0 0;font-family:var(--display);font-stretch:62%;font-weight:800;text-transform:uppercase;font-size:clamp(3.6rem,13vw,10rem);line-height:.84;color:#fff}
+.champ-h span{color:#E8455C}
+.champ-sub{margin:14px 0 0;font-family:var(--display);font-stretch:88%;font-weight:700;font-size:.875rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(245,240,237,.8)}
+.champ-photo{margin:clamp(20px,3vw,32px) 0 0}
+.champ-photo img{display:block;width:100%;height:auto}
+.champ-photo figcaption{margin-top:8px;font-size:.875rem;line-height:1.45;color:rgba(245,240,237,.62)}
+.champ-figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.champ-figs > div{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:18px 20px 20px;display:flex;flex-direction:column;gap:6px}
+.champ-figs .fig{font-family:var(--display);font-stretch:74%;font-weight:800;font-size:clamp(2.5rem,5vw,3.5rem);line-height:.95;color:var(--red);font-variant-numeric:tabular-nums}
+.champ-figs .lab{font-size:.9375rem;line-height:1.45;color:var(--ink-2)}
+.champ-figs + .panel{margin-top:16px}
+@media (max-width:760px){.champ-figs{grid-template-columns:1fr}}
+.runners{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
+.runner{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:16px 14px 18px;display:flex;flex-direction:column;gap:4px;overflow:hidden;min-width:0}
+.runner .r-photo{margin:-16px -14px 10px}
+.runner .r-photo img{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover}
+.runner .r-pl{font-family:var(--display);font-stretch:74%;font-weight:800;font-size:2.25rem;line-height:1;color:var(--red)}
+.runner .r-name{font-family:var(--display);font-stretch:88%;font-weight:800;font-size:1.125rem;line-height:1.15;color:var(--ink)}
+.runner .r-meta{display:flex;flex-direction:column;gap:2px;font-family:var(--mono);font-size:.8125rem;color:var(--ink-2)}
+.runner .r-time{color:var(--ink)}
+@media (max-width:999px){.runners{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:599px){
+  .runners{grid-template-columns:1fr;gap:8px}
+  .runner{display:grid;grid-template-columns:4.6em minmax(0,1fr);column-gap:12px;row-gap:2px;align-items:baseline;padding:12px 14px}
+  .runner .r-pl{grid-row:1 / span 2;font-size:1.75rem}
+  .runner .r-meta{flex-direction:row;gap:0}
+  .runner .r-grade::before{content:"\00B7";margin:0 .5em}
+  .runner:has(.r-photo){grid-template-columns:56px 4.6em minmax(0,1fr);align-items:center}
+  .runner .r-photo{grid-row:1 / span 2;margin:-12px 0 -12px -14px}
+}
+.road{list-style:none;margin:18px 0 0;padding:0;border-top:1px solid var(--line)}
+.road li{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:4px 18px;padding:14px 0;border-bottom:1px solid var(--line)}
+.road .rd-date{font-family:var(--mono);font-size:.875rem;color:var(--ink-2);padding-top:.15em}
+.road .rd-meet{font-family:var(--display);font-stretch:88%;font-weight:800;font-size:1.0625rem;color:var(--ink)}
+.road .rd-what{grid-column:2;color:var(--ink-2);line-height:1.5}
+.road .rd-what a{white-space:nowrap}
+.road li.is-title .rd-meet{color:var(--red-ink)}
+@media (max-width:599px){.road li{grid-template-columns:1fr}.road .rd-what{grid-column:1}}
+.champ-gallery{margin-top:18px;columns:3 260px;column-gap:16px}
+.champ-gallery figure{margin:0 0 16px;break-inside:avoid}
+.champ-gallery img{display:block;width:100%;height:auto;border-radius:6px;border:1px solid var(--line)}
+.champ-gallery figcaption{margin-top:6px;font-size:.875rem;line-height:1.45;color:var(--ink-3)}
