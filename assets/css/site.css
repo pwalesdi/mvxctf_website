@@ -729,3 +729,21 @@ html.takeover-off .takeover + .hero{display:block}
   .tko-body{grid-template-columns:1fr;gap:16px}
   .tko-roll .n{font-size:min(12.4vw,6.2vh)}
 }
+
+/* ---------- State championship bar: above the sticky header on every page (README, "Dated cleanups") ----------
+   It scrolls away with the page while the header stays: 36px on phones and 42px on wider screens, at the top of a page
+   only. An inline script under it hides it from Saturday, February 27, 2027, as track season opens; its markup comes
+   out of every page in one commit after that. While it shows, the takeover's full-screen height allows for it. */
+.champ-bar{background:#0E0B0A;border-bottom:2px solid #C0102A}
+.champ-bar a{display:flex;align-items:center;justify-content:center;gap:10px;height:40px;padding:0 16px;color:#F5F0ED;text-decoration:none;font-family:var(--display);font-stretch:88%;font-weight:700;font-size:.8125rem;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;overflow:hidden}
+.champ-bar a:hover .cb-go,.champ-bar a:focus-visible .cb-go{text-decoration:underline}
+.champ-bar a:focus-visible{outline:2px solid #F3798A;outline-offset:-4px}
+.champ-bar .cb-k{color:#fff;font-weight:800}
+.champ-bar .cb-t{color:rgba(245,240,237,.75);font-weight:600}
+.champ-bar .cb-go{color:#F3798A;margin-left:8px}
+.champ-bar:not([hidden]) ~ main .takeover{min-height:calc(100svh - 125px)}
+@media (max-width:760px){
+  .champ-bar a{height:34px;font-size:.75rem;gap:6px}
+  .champ-bar .cb-t{display:none}
+  .champ-bar:not([hidden]) ~ main .takeover{min-height:calc(100svh - 162px)}
+}
