@@ -252,6 +252,9 @@ footer{background:var(--surface);border-top:1px solid var(--line);padding-block:
 /* ---------- numeric face ---------- */
 /* Space Mono: the tabular/numeric face (times, marks, years). */
 :root{--mono:"Space Mono",ui-monospace,"SFMono-Regular",Menlo,monospace}
+/* State title gold (the Years at State strip on cross-country-records.html). The fill is light, so its edge is the
+   darker --gold-ink, and it always carries a star too: gold never speaks by hue alone. */
+:root{--gold:#D4A21A;--gold-ink:#8A6A0C}
 .mono,td.time{font-family:var(--mono);font-size:.8125rem;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 /* ---------- former inline styles from the mockup ---------- */

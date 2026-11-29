@@ -41,11 +41,16 @@
 .cell.team{background:var(--red);border:1px solid var(--red)}
 .cell.ind{background:var(--ground);border:2px solid var(--red);display:grid;place-items:center;overflow:hidden;min-width:0;font-family:var(--mono);font-size:10px;line-height:1;color:var(--red)}
 .cell.nomeet{border:none;background:repeating-linear-gradient(135deg,var(--line) 0 2px,transparent 2px 6px)}
+/* A State title: a team cell in gold with a star (shape as well as hue), set by the strip script from DATA.teams */
+.cell.team.champ{background:var(--gold);border-color:var(--gold-ink);display:grid;place-items:center;overflow:hidden;min-width:0}
+.cell.champ::after,.legend i.k-champ::after{content:"";width:min(12px,72%);aspect-ratio:1;background:var(--ink);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
 .yr{font-family:var(--mono);font-size:10px;color:var(--ink-2);text-align:center;writing-mode:vertical-rl;transform:rotate(180deg);height:34px}
 .legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;color:var(--ink-2)}
 .legend span{display:inline-flex;align-items:center;gap:8px}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:2px}
 .legend i.k-team{background:var(--red)}
+.legend i.k-champ{background:var(--gold);box-shadow:inset 0 0 0 1px var(--gold-ink);display:inline-grid;place-items:center}
+.legend i.k-champ::after{width:10px}
 .legend i.k-ind{border:2px solid var(--red);background:var(--ground)}
 .legend-wrap{display:flex;flex-direction:column;gap:6px}
 .legend-note{margin:0;font-size:12px;color:var(--ink-2)}
@@ -155,7 +160,7 @@
  
   <section aria-labelledby="h-strip">
     <div class="sec-head split"><div><h2 id="h-strip">Years at State</h2></div>
-      <div class="legend-wrap"><div class="legend"><span><i class="k-team"></i>Team</span><span><i class="k-ind"></i>Individuals only</span><span><i class="k-none"></i>No meet (2020)</span></div><p class="legend-note">Numbers show how many individuals qualified.</p></div>
+      <div class="legend-wrap"><div class="legend"><span><i class="k-champ"></i>State champions</span><span><i class="k-team"></i>Team</span><span><i class="k-ind"></i>Individuals only</span><span><i class="k-none"></i>No meet (2020)</span></div><p class="legend-note">Numbers show how many individuals qualified.</p></div>
     </div>
     <div class="strip-scroll"><div class="strip" id="strip"></div></div>
   </section>
@@ -297,13 +302,16 @@ const cutAt = (rows, n, same) => { let k = Math.min(n, rows.length); while (k < 
   const el = document.getElementById("strip");
   const years = [...new Set(Object.keys(DATA.app).map(k => +k.slice(-4)))].sort((a, b) => a - b);
   el.style.setProperty("--years", years.length);
+  // A State title goes gold: a team that placed 1st, from the team places file through DATA.teams.
+  const titles = new Set(DATA.teams.filter(t => t.place === 1).map(t => t.g + t.y));
   let h = "";
   ["Girls","Boys"].forEach(g => {
     h += `<div class="lab">${g}</div>`;
     for (const y of years) {
       const k = DATA.app[g + y];
-      const cls = y === 2020 ? "nomeet" : (k || "");
-      const tip = y === 2020 ? "2020: no state meet" : `${y} ${g}: ${k === "team" ? "team" : k === "ind" ? "individuals" : "did not qualify"}`;
+      const won = k === "team" && titles.has(g + y);
+      const cls = y === 2020 ? "nomeet" : (k || "") + (won ? " champ" : "");
+      const tip = y === 2020 ? "2020: no state meet" : `${y} ${g}: ${won ? "team, State champions" : k === "team" ? "team" : k === "ind" ? "individuals" : "did not qualify"}`;
       h += `<div class="cell ${cls}" data-g="${g}" data-y="${y}" title="${tip}" aria-label="${tip}"></div>`;
     }
   });
