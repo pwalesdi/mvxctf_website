@@ -167,7 +167,7 @@ section.tint{background:var(--surface)}
 .tb-titles .tb-note{font-size:.9375rem;line-height:1.45;color:#4F4541}
 @media (max-width:600px){.tb-titles{flex-direction:column;align-items:center}}
 .honors .title-banner + .lede,.honors.band .title-banner + .lede{margin-top:22px} /* the second outranks .honors.band .lede */
-.honors .lede + .honors-grid.flush{margin-top:22px}
+.honors .title-banner + .honors-grid{margin-top:22px}
 
 /* ---------- steps ---------- */
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
