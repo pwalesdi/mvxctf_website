@@ -206,7 +206,8 @@ def build(state_rows, wood_rows, place_rows, qual_rows):
                         "div": r["div"], "pl": r["pl"], "calc": r["calc"]})
 
     # DATA.teams: five or more Mustangs in one division race at one State meet. A runner in a
-    # different division's race that year is an individual, not part of the team.
+    # different division's race that year is an individual, not part of the team. `top` is the five
+    # scorers and `more` every other Mustang in that race, both in finish order: the page lists them all.
     places = {}
     for n, p in place_rows:
         where = f"{TEAM_PLACES_CSV.name} line {n}"
@@ -230,7 +231,7 @@ def build(state_rows, wood_rows, place_rows, qual_rows):
         total, tt, avg = team_score([r["ts"] for r in rows])
         teams.append({"g": g, "y": y, "div": div, "place": places[(g, y, div)][0],
                       "calc": any(r["calc"] for r in rows), "tt": tt, "ts": total, "avg": avg,
-                      "top": [r["n"] for r in rows[:TEAM_MIN]]})
+                      "top": [r["n"] for r in rows[:TEAM_MIN]], "more": [r["n"] for r in rows[TEAM_MIN:]]})
     for key in places:
         if key not in matched:
             raise DataError(f"{TEAM_PLACES_CSV.name} line {places[key][1]}: no {key[1]} {key[0]} team in "

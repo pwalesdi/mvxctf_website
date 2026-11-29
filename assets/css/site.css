@@ -360,6 +360,15 @@ th.num{text-align:right}
 .ledger td.name{font-weight:600;white-space:nowrap}
 /* Enough width for five names to wrap onto 2-3 lines; with none, auto layout squeezes it to one word per line. */
 .ledger td.scor{color:var(--ink-2);font-size:13px;min-width:14em}
+/* Cross Country Records, Team results: every Mustang in the race, the five scorers in ink, then the rest after a dot
+   in the muted ink. A State title row (place 1): the highlighted-row fill, a red edge and a filled "State champions"
+   label over the runners, as a mark set this year is marked on the track records page. */
+.ledger td.scor .sc{color:var(--ink)}
+.ledger tr.is-champ td:first-child{box-shadow:inset 3px 0 0 var(--red)}
+.pill.champ{background:var(--red);border-color:var(--red);color:#fff} /* not .yr: the records page's year strip owns that class */
+.ledger tr.is-champ .pill.champ{display:block;width:fit-content;margin:0 0 6px;white-space:nowrap}
+/* On phones the table scrolls sideways; a wider Runners column keeps seven names to three or four lines instead of seven. */
+@media (max-width:640px){.ledger.teams td.scor{min-width:24em}}
 .ledger td.race{color:var(--ink-2);font-size:13px;white-space:nowrap}
 .ledger .place{white-space:nowrap}
 .ledger .place b{font-weight:700}
