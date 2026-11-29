@@ -6,6 +6,8 @@ Working rules for this repo. The long detail (columns, checklists, file lists) i
 
 The site is **live at montevistaxc.com** (GitHub Pages, served from `main`). A push to `main` is on the public web in about a minute. There is no staging, so test locally first: `python3 -m http.server` from the repo root, then load the pages you touched and check for 404s and console errors. Never delete or edit `CNAME`.
 
+**Dated cleanups are pending**: README, "Dated cleanups", near the top. Check its dates at the start of each session.
+
 ## Git
 
 - **Never `git add` a directory** (`git add .`, `git add assets/img`, `git commit -a`). Stage files by name. Working files pass through `assets/img/` (crops, phone originals) and have been published by accident this way; they stay in git history.

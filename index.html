@@ -21,6 +21,14 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Source+Serif+4:opsz,wght@8..60,400..600&family=Space+Mono:wght@400;700&display=swap">
 <link rel="stylesheet" href="/assets/css/site.css">
 <script>
+/* Takeover: through December 5, 2026 Pacific the first screen is the State championship roll call
+   (section.takeover) and no hero shows. The page ships that way, so it holds without JavaScript; from
+   December 6 this sets html.takeover-off, which hides the takeover and brings the hero back, with no
+   deploy. Remove with the takeover markup: README, "Dated cleanups". */
+window.MVTakeover = Date.now() < Date.parse("2026-12-06T00:00:00-08:00");
+document.documentElement.classList.add(window.MVTakeover ? "takeover-on" : "takeover-off");
+</script>
+<script>
 /* Hero rotation, part one (part two is assets/js/hero.js). Starts loading the
    photo list before the page is drawn. fallback() shows the default hero from
    the <noscript class="hero-default"> blocks; it runs if hero.js reports a
@@ -47,6 +55,7 @@ window.MVHero = (function () {
     });
     if (window.MVPhotos) window.MVPhotos.apply(document.querySelector(".hero"));
   };
+  if (window.MVTakeover) { hero.state = "takeover"; return hero; } // the takeover holds the first screen: no list, no photo, no fallback
   if (window.fetch) {
     hero.list = fetch("/assets/data/hero.csv", { cache: "no-store" }).then(function (res) {
       if (!res.ok) throw new Error("HTTP " + res.status);
@@ -147,6 +156,29 @@ window.MVHero = (function () {
 </header>
 
 <main id="main">
+
+  <section class="takeover" aria-labelledby="takeover-h">
+    <div class="wrap">
+      <p class="tko-k">CIF State Cross Country Championships &middot; 2026</p>
+      <h1 class="tko-h" id="takeover-h"><a href="/state-champions/">State champions</a></h1>
+      <p class="tko-sub">Monte Vista girls &middot; Division II &middot; 1st of 24 teams</p>
+      <div class="tko-body">
+        <div>
+          <ol class="tko-roll" aria-label="The seven runners and their places">
+            <li><span class="n">Makarova</span><span class="p">3rd</span></li>
+            <li><span class="n">O&rsquo;Connell</span><span class="p">10th</span></li>
+            <li><span class="n">Padilla</span><span class="p">33rd</span></li>
+            <li><span class="n">Ennen</span><span class="p">42nd</span></li>
+            <li><span class="n">Mustin</span><span class="p">95th</span></li>
+            <li><span class="n">Chhabra</span><span class="p">115th</span></li>
+            <li><span class="n">Mihretu</span><span class="p">135th</span></li>
+          </ol>
+          <p class="tko-go"><a href="/state-champions/">The championship &rarr;</a></p>
+        </div>
+        <figure class="tko-photo"><img src="/assets/img/2026-11-28-xc-cif-state-girls-champions.jpg" width="1600" height="1066" alt="The Monte Vista girls cross country team on the podium wearing their medals, holding the CIF trophy and a 2026 State Champion sign, with their coaches at each end." fetchpriority="high"><figcaption></figcaption></figure>
+      </div>
+    </div>
+  </section>
 
   <section class="hero">
     <div class="hero-media">
