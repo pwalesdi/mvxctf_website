@@ -4,10 +4,10 @@ Four lines in the `<script>` of `cross-country-records.html` hold the page's dat
 
 | File | What it holds |
 | --- | --- |
-| `mv_cif_state_xc_individuals.csv` | Every Monte Vista individual run at CIF State, 1987–2025, with `source`: where each result came from |
+| `mv_cif_state_xc_individuals.csv` | Every Monte Vista individual run at CIF State, 1987–2026, with `source`: where each result came from |
 | `mv_woodward_park_all_marks.csv` | Every Monte Vista 5K mark at Woodward Park (CIF State, Clovis, Rough Rider, NXR), the State runs included |
 | `mv_cif_state_xc_team_places.csv` | Monte Vista's team place at each CIF State meet where it scored as a team (`year, gender, division, place`) |
-| `mv_cif_state_xc_qualifiers.csv` | Every Monte Vista CIF State qualifier, one row per athlete per year (`year, gender, name, grade`). The Years at State strip and the multiple-year qualifiers come from this file, not from the results. Through 2025 it is exactly the athletes who ran at State (it was generated from the Woodward Park file's State rows, and the page didn't change); 2026 holds the fourteen who qualified at NCS, before the State meet |
+| `mv_cif_state_xc_qualifiers.csv` | Every Monte Vista CIF State qualifier, one row per athlete per year (`year, gender, name, grade`). The Years at State strip and the multiple-year qualifiers come from this file, not from the results. Through 2025 it is exactly the athletes who ran at State (it was generated from the Woodward Park file's State rows, and the page didn't change); 2026's fourteen, who qualified at NCS, all ran at State too (seven girls, seven boys) |
 
 These are public race results. GitHub Pages serves this folder, so they are publicly downloadable.
 
@@ -53,11 +53,21 @@ What the generator does, in full, so that its output matches the page exactly:
 - **State runs under 20:00** (`DATA.ind`): every State run faster than 1200 seconds, boys first, then year, then time.
 - **Team or individuals only**: five or more Mustangs in the same division race at one State meet are a team. A runner in a different division's race that year counts as an individual (2015: seven boys in Division I and one in Division III).
 - **Team time**: the five fastest times in that race, added and rounded to the second, with a half second going to the even number (Python's `round`: the 2016 Clovis boys' 4914.5 is 4914). The average is that total divided by five, rounded the same way.
+  - **It matches the timer's results page, not its app.** At the 2026 State meet, Record Timing's results page (Final Results, `https://www.rtspt.com/events/cif/xc2026/mp/`) gives the girls 1:32:30 and the boys 1:22:52, the same as the generator. Record Timing's app view (as the owner read it on meet day) gave the girls 1:32:31, an 18:31 average and a 2:03 gap between first and fifth: it rounds each of those figures up to the next whole second, from the times as printed to the tenth (sum 1:32:30.1, average 18:30.02, gap 2:02.2). So the two disagree, by a second at most. The results page is the official one; it works from the unrounded times, which it prints only to the tenth. (It isn't rounding each runner's time up, either: that would give 1:32:33.) Follow the results page, never adjust a runner's time to make the two agree, and don't special-case the rounding here.
 - **Years at State** (`DATA.app`), **from the qualifiers file**: every year from the first to the last qualifying year in the data. A gender's year is a team when it has five or more qualifiers, individuals only with one to four, and empty with none. In the data so far, individuals-only years have had at most two qualifiers and team years at least six. The page's strip takes its columns from these years, so a new season needs no edit to the page.
 - **Multiple-year qualifiers** (`M`), **from the qualifiers file**: athletes who qualified in two or more seasons, ordered by number of seasons, then first season, then name. **Active** means still in school next season: in grade 12 or below in the season after the latest qualifying year in the data.
 - **Everything else comes from the results**: the team table and individual times (`DATA.teams`, `DATA.ind`), the Woodward Park team times (`T`) and marks (`WP`). So in the week between NCS and State the strip and the multiple-year list already include the new season, and the results tables don't yet. One exception: the numbers in the strip's individuals-only cells (see "Known limitation").
 - **Woodward Park team times** (`T`): every Woodward Park race (year, meet, race and gender) with five or more Mustangs, State included, fastest first; equal times in year order.
-- **Woodward Park marks** (`WP`): every row of the Woodward Park file, boys first, then time, ties in file order. The page shows the fastest 100.
+- **Woodward Park marks** (`WP`): every row of the Woodward Park file, boys first, then time, ties in file order. The page shows the fastest 100, and any tied with the 100th (see the next section).
+
+## Cut lists and ties (the page's script, not the generator)
+
+The generator emits every run; the page's script decides how many to show. Three lists are cut short: **Top state finishes** (the 10 best division places), **Individual times** for boys (the 50 fastest; girls show every run under 20:00, a time cutoff with nothing to cut) and the **Woodward Park top 100** (in every gender, meet and view combination). All three go through one helper, `cutAt(rows, n, same)` in the page's script, and the rule is the same for each:
+
+- **A cut list never ends inside a tie.** If the last entry that fits is level with the next one (the same place for top finishes, the same time for the others), the list keeps going until the tie ends, so it can run past 10, 50 or 100. In 2026 three athletes share 15th, the tenth-best place (Tristan Miller 2016, Kelli Wilson 2017, Alexandra Powell 2023), so Top state finishes lists 11. Until then the list was cut with `slice`, which showed two of the three and dropped Powell on the year tie-break.
+- **Tied entries share a rank number** in every ranked table: individual times, Woodward Park marks and Woodward Park team times. A highlight by rank (the top 10 in the first two, the top 5 in team times) therefore can't split a tie either. Team times used to number ties one after the other, which put the boys' 2016 Clovis and 2021 State, both 1:21:54, at 5 and 6 and highlighted only one; both are 5 now.
+
+Today the boys 50 and every top-100 view end clear of a tie; the rule is there for when one lands on the cut. **The boys list is a count, not a time**: its caption, "The 50 fastest performances.", replaced "Every performance under 17 minutes." in November 2026, when the 2026 boys made that untrue by six runs (it had been out by one, Matthew Kim's 16:59.9 from 2016, since the cap went in). Any new cut list on the page goes through `cutAt` too.
 
 ## Known limitation: the individuals-only counts come from the results
 

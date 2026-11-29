@@ -67,6 +67,13 @@ year,gender,division,place_div,place_all,name,grade,time,time_seconds,source
 2024,Boys,2.0,33.0,128.0,Owen Brandeis,12,15:44.3,944.3,combined 2018-25 file (div place computed)
 2025,Boys,2.0,25.0,74.0,Mateo Cafaro,12,15:20.8,920.8,combined 2018-25 file (div place computed)
 2025,Boys,2.0,60.0,209.0,Rohan Kotamraju,11,15:47.8,947.8,combined 2018-25 file (div place computed)
+2026,Boys,2.0,56.0,181.0,Rohan Kotamraju,12,15:52.6,952.6,rtspt.com saved page
+2026,Boys,2.0,104.0,377.0,Arthur Tochilnik,9,16:21.5,981.5,rtspt.com saved page
+2026,Boys,2.0,148.0,610.0,Kai Grondona,12,16:49.2,1009.2,rtspt.com saved page
+2026,Boys,2.0,150.0,612.0,Ethan Chen,10,16:49.3,1009.3,rtspt.com saved page
+2026,Boys,2.0,163.0,677.0,Kevin Vadackumcheril,12,16:59.5,1019.5,rtspt.com saved page
+2026,Boys,2.0,168.0,697.0,Dimitri Liveris,11,17:03.1,1023.1,rtspt.com saved page
+2026,Boys,2.0,186.0,785.0,Charles Alfano,10,17:20.1,1040.1,rtspt.com saved page
 1990,Girls,2.0,41.0,,Julie Schuster,10,20:04,1204.0,MV historical xls
 1990,Girls,2.0,49.0,,Rachelle Kintzer,10,20:27,1227.0,MV historical xls
 1990,Girls,2.0,58.0,,Lori Grant,10,20:40,1240.0,MV historical xls
@@ -198,3 +205,10 @@ year,gender,division,place_div,place_all,name,grade,time,time_seconds,source
 2025,Girls,2.0,139.0,606.0,Sohani Brah,11,20:07.3,1207.3,combined 2018-25 file (div place computed)
 2025,Girls,2.0,148.0,638.0,Emilyn Tang,12,20:14.7,1214.7,combined 2018-25 file (div place computed)
 2025,Girls,2.0,159.0,695.0,April Schulte,10,20:33.4,1233.4,combined 2018-25 file (div place computed)
+2026,Girls,2.0,3.0,33.0,Nadya Makarova,11,17:39.0,1059.0,rtspt.com saved page
+2026,Girls,2.0,10.0,55.0,Kaylie O'Connell,11,17:49.2,1069.2,rtspt.com saved page
+2026,Girls,2.0,33.0,159.0,Ava Padilla,11,18:31.6,1111.6,rtspt.com saved page
+2026,Girls,2.0,42.0,226.0,Brooke Ennen,10,18:49.1,1129.1,rtspt.com saved page
+2026,Girls,2.0,95.0,472.0,Olivia Mustin,9,19:41.2,1181.2,rtspt.com saved page
+2026,Girls,2.0,115.0,565.0,Neha Chhabra,11,19:58.4,1198.4,rtspt.com saved page
+2026,Girls,2.0,135.0,628.0,Eleora Mihretu,10,20:17.5,1217.5,rtspt.com saved page
