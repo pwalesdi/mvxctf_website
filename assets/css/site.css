@@ -652,9 +652,9 @@ figcaption .photo-credit{display:block;margin-top:2px;font-family:var(--display)
 
 /* ---------- State champions page (/state-champions/) ----------
    A dark opening with the podium photo whole, then the result, the seven runners, the road there, the photos.
-   The seven get equal weight: one card each, the same size, in finish order. A card takes an optional
-   <figure class="r-photo"> as its first child: add one to all seven together once a race frame exists for every
-   runner (README, "State champions page"); the cards hold their layout with or without. */
+   The seven get equal weight: one card each, the same size, in finish order. Each card's first child is its
+   2:3 picture box (.r-photo): a <figure> with her race frame, or, until a frame exists, a .r-bib card with her bib
+   number in the same box. A frame replaces a bib card with nothing else moving (README, "State champions page"). */
 .champ-open{background:#0E0B0A;color:#F5F0ED;padding-block:clamp(28px,4vw,52px)}
 .champ-open .eyebrow{color:#F3798A}
 .champ-h{margin:.12em 0 0;font-family:var(--display);font-stretch:62%;font-weight:800;text-transform:uppercase;font-size:clamp(3.6rem,13vw,10rem);line-height:.84;color:#fff}
@@ -671,8 +671,16 @@ figcaption .photo-credit{display:block;margin-top:2px;font-family:var(--display)
 @media (max-width:760px){.champ-figs{grid-template-columns:1fr}}
 .runners{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
 .runner{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:16px 14px 18px;display:flex;flex-direction:column;gap:4px;overflow:hidden;min-width:0}
-.runner .r-photo{margin:-16px -14px 10px}
+.runner .r-photo{position:relative;margin:-16px -14px 10px}
 .runner .r-photo img{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover}
+/* The credit (photos.js) lies across the photo's foot, as on the coach photos, so a credited photo takes no more room
+   than a bib card. The caption's name, place and time are for screen readers; the card prints them under the photo. */
+.runner .r-photo figcaption{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 6px;background:linear-gradient(0deg,rgba(10,7,6,.62),rgba(10,7,6,0))}
+.runner .r-photo .photo-credit{margin:0;color:rgba(255,255,255,.92);font-size:.625rem}
+/* No race frame yet: her bib number, set like a race number, on the dark of the page's opening. */
+.runner .r-bib{aspect-ratio:2/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45em;background:var(--ink);container-type:inline-size}
+.runner .r-bib::before{content:"Bib";font-family:var(--display);font-stretch:88%;font-weight:700;font-size:max(.5625rem,8cqw);letter-spacing:.18em;text-transform:uppercase;color:rgba(245,240,237,.6)}
+.runner .r-bib span{font-family:var(--display);font-stretch:62%;font-weight:800;font-size:36cqw;line-height:.9;color:var(--gold);font-variant-numeric:tabular-nums}
 .runner .r-pl{font-family:var(--display);font-stretch:74%;font-weight:800;font-size:2.25rem;line-height:1;color:var(--red)}
 .runner .r-name{font-family:var(--display);font-stretch:88%;font-weight:800;font-size:1.125rem;line-height:1.15;color:var(--ink)}
 .runner .r-meta{display:flex;flex-direction:column;gap:2px;font-family:var(--mono);font-size:.8125rem;color:var(--ink-2)}
@@ -686,6 +694,11 @@ figcaption .photo-credit{display:block;margin-top:2px;font-family:var(--display)
   .runner .r-grade::before{content:"\00B7";margin:0 .5em}
   .runner:has(.r-photo){grid-template-columns:56px 4.6em minmax(0,1fr);align-items:center}
   .runner .r-photo{grid-row:1 / span 2;margin:-12px 0 -12px -14px}
+  /* the thumbnail is too narrow to carry the credit, so it sits in the row's bottom right corner */
+  .runner{position:relative}
+  .runner .r-photo{position:static}
+  .runner .r-photo figcaption{left:auto;right:12px;bottom:6px;padding:0;background:none}
+  .runner .r-photo .photo-credit{color:var(--ink-3);font-size:.5625rem}
 }
 .road{list-style:none;margin:18px 0 0;padding:0;border-top:1px solid var(--line)}
 .road li{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:4px 18px;padding:14px 0;border-bottom:1px solid var(--line)}
