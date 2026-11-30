@@ -64,7 +64,13 @@
       Array.prototype.forEach.call(root.querySelectorAll("[data-credit-for]"), function (el) {
         var img = document.querySelector(el.getAttribute("data-credit-for"));
         var c = img && (credits[sitePath(img.getAttribute("src"))] || img.getAttribute("data-credit"));
-        if (c && !el.querySelector(".photo-credit")) el.appendChild(creditEl(c));
+        if (c && !el.querySelector(".photo-credit")) {
+          // The dot before this credit is CSS decoration that screen readers skip
+          // (.hero-copy .credit .photo-credit::before); a comma keeps caption and credit apart.
+          var cr = creditEl(c);
+          cr.insertAdjacentHTML("afterbegin", '<span class="sr-only">, </span>');
+          el.appendChild(cr);
+        }
       });
     });
   }

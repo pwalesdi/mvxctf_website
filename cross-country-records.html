@@ -149,12 +149,12 @@
   <section aria-labelledby="h-state">
     <h2 id="h-state">Monte Vista at State</h2>
     <div class="stats">
-      <div class="stat"><div class="n">1<small>st</small></div><div class="l">State champions</div><div class="s">Girls, Division 2, 2026 · 131 points, 1:32:30</div></div>
+      <div class="stat"><div class="n">1<small>st</small></div><div class="l">State champions</div><div class="s">Girls, Division 2, 2026<span aria-hidden="true"> · </span><span class="sr-only">, </span>131 points, 1:32:30</div></div>
       <div class="stat"><div class="n">13</div><div class="l">Straight girls team trips</div><div class="s">Every state meet from 2013 through 2026</div></div>
-      <div class="stat"><div class="n">2<small>nd</small></div><div class="l">Brooke Starn, 2015</div><div class="s">Division 1 · 17:22.6, fastest in school history</div></div>
-      <div class="stat"><div class="n">6<small>th</small></div><div class="l">Ethan Miller, 2022</div><div class="s">Division 2 · 15:15.5, fastest in school history</div></div>
+      <div class="stat"><div class="n">2<small>nd</small></div><div class="l">Brooke Starn, 2015</div><div class="s">Division 1<span aria-hidden="true"> · </span><span class="sr-only">, </span>17:22.6, fastest in school history</div></div>
+      <div class="stat"><div class="n">6<small>th</small></div><div class="l">Ethan Miller, 2022</div><div class="s">Division 2<span aria-hidden="true"> · </span><span class="sr-only">, </span>15:15.5, fastest in school history</div></div>
       <div class="stat"><div class="n">27</div><div class="l">Team appearances</div><div class="s">19 girls, 8 boys</div></div>
-      <div class="stat"><div class="n">130</div><div class="l">State qualifiers</div><div class="s">79 girls, 51 boys · 7 went all four years</div></div>
+      <div class="stat"><div class="n">130</div><div class="l">State qualifiers</div><div class="s">79 girls, 51 boys<span aria-hidden="true"> · </span><span class="sr-only">, </span>7 went all four years</div></div>
     </div>
   </section>
  
@@ -280,6 +280,8 @@ const DATA = {"teams": [{"g": "Boys", "y": 2007, "div": 1, "place": 10, "calc": 
 const ord = n => n + (["th","st","nd","rd"][(n%100-20)%10] || ["th","st","nd","rd"][n%100] || "th");
 const grade = g => ({9:"Fr",10:"So",11:"Jr",12:"Sr"})[g] || "";
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+// A dot between items, for the eye only; screen readers get a comma (as in `runners` below).
+const SEP = '<span aria-hidden="true"> · </span><span class="sr-only">, </span>';
 const placeCell = (pl, div, calc) => pl ? `<span class="place"><b>${ord(pl)}</b> <span class="d">D${div}${calc ? "*" : ""}</span></span>` : "";
 // Ties: a list cut to its first n never ends inside a tie. Entries level with the nth
 // (same(nth, next) true: the same place, or the same time) all stay, so the list can run
@@ -323,7 +325,7 @@ const cutAt = (rows, n, same) => { let k = Math.min(n, rows.length); while (k < 
 (function(){
   const top = cutAt(DATA.ind.filter(r => r.pl).sort((a,b) => a.pl - b.pl || a.y - b.y), 10, (a, b) => a.pl === b.pl);
   document.getElementById("podium").innerHTML = top.map(r =>
-    `<li><span class="pl">${ord(r.pl)}</span><span class="who">${esc(r.n)}<span class="meta">${r.g === "Girls" ? "Girls" : "Boys"} · Division ${r.div} · ${r.y} · ${grade(r.gr)}</span></span><span class="t">${r.t}</span></li>`).join("");
+    `<li><span class="pl">${ord(r.pl)}</span><span class="who">${esc(r.n)}<span class="meta">${r.g === "Girls" ? "Girls" : "Boys"}${SEP}Division ${r.div}${SEP}${r.y}${SEP}${grade(r.gr)}</span></span><span class="t">${r.t}</span></li>`).join("");
 })();
  
  
@@ -333,8 +335,8 @@ const cutAt = (rows, n, same) => { let k = Math.min(n, rows.length); while (k < 
   const groups = [...new Set(M.map(m => m.ys.length))].sort((a,b) => b - a);
   document.getElementById("trips").innerHTML = groups.map(k => {
     const list = M.filter(m => m.ys.length === k);
-    return `<div class="trip-group"><div class="trip-k"><span class="n">${k}&times;</span><span class="l">${words[k] || k + "-time"} · ${list.length}</span></div><ul class="trip-list">${list.map(m =>
-      `<li><span class="who">${esc(m.n)}</span><span class="pill ${m.g === "Girls" ? "g" : "b"}">${m.g}</span>${m.active ? '<span class="pill act">Active</span>' : ""}<span class="yrs">${m.ys.join(" · ")}</span></li>`).join("")}</ul></div>`;
+    return `<div class="trip-group"><div class="trip-k"><span class="n">${k}&times;</span><span class="l">${words[k] || k + "-time"}${SEP}${list.length}</span></div><ul class="trip-list">${list.map(m =>
+      `<li><span class="who">${esc(m.n)}</span><span class="pill ${m.g === "Girls" ? "g" : "b"}">${m.g}</span>${m.active ? '<span class="pill act">Active</span>' : ""}<span class="yrs">${m.ys.join(SEP)}</span></li>`).join("")}</ul></div>`;
   }).join("");
 })();
  

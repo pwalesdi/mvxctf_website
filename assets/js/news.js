@@ -59,7 +59,7 @@
         (src ? '<figure class="latest-media"><img src="' + esc(src) + '" alt="' + esc(item.image_alt) + '" loading="lazy" decoding="async"' +
           (item.image_credit ? ' data-credit="' + esc(item.image_credit) + '"' : "") + "></figure>" : "") +
         '<div class="latest-text">' +
-          '<p class="eyebrow">Latest' + (item.date ? ' <span aria-hidden="true">&middot;</span> ' + esc(formatDate(item.date)) : "") + "</p>" +
+          '<p class="eyebrow">Latest' + (item.date ? '<span aria-hidden="true"> &middot; </span><span class="sr-only">, </span>' + esc(formatDate(item.date)) : "") + "</p>" +
           "<h2>" + esc(item.headline) + "</h2>" +
           (item.body ? "<p>" + esc(item.body) + "</p>" : "") +
           (href ? '<a class="latest-link" href="' + esc(href) + '">' + esc(item.link_label || "Read more") + "</a>" : "") +

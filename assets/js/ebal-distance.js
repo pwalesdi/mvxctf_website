@@ -14,6 +14,8 @@
 
   var app = document.getElementById("ebal-app");
   if (!app) return;
+  // A dot between items, for the eye only; screen readers get a comma.
+  var SEP = '<span aria-hidden="true"> · </span><span class="sr-only">, </span>';
   function fail() { app.innerHTML = '<p class="count">The EBAL points couldn’t load. Try again later.</p>'; }
   if (!window.MVCSV) { fail(); return; }
   var esc = window.MVCSV.esc;
@@ -123,7 +125,7 @@
 
     var cols = '<col class="c-school">' + d.years.map(function () { return '<col class="c-year">'; }).join("") + '<col class="c-tot"><col class="c-tot"><col class="c-tot">';
     app.innerHTML =
-      '<p class="count">' + d.years[0] + "–" + d.years[d.years.length - 1] + " · Varsity · " + esc(d.weights.join("-")) + " scoring · Relay counts once</p>" +
+      '<p class="count">' + d.years[0] + "–" + d.years[d.years.length - 1] + SEP + "Varsity" + SEP + esc(d.weights.join("-")) + " scoring" + SEP + "Relay counts once</p>" +
       '<div class="controls ebal-controls">' +
         seg("Sort by", "sort", [["girls", "Girls total"], ["boys", "Boys total"], ["combined", "Combined"]], sortMode) +
         seg("Year columns", "view", [["girls", "Girls"], ["boys", "Boys"]], view) +
