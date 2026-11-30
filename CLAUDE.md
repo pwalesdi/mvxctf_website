@@ -37,6 +37,8 @@ Athlete names in the data files are intentional as they stand. Do not normalize,
 
 Woodward Park and CIF State times are "fastest in school history", never "school record". The Records pages are the actual record board, and this rule doesn't apply there.
 
+Divisions are Roman numerals: "Division II", never "Division 2" or "D2", in all our own wording (pages, data files, README). A meet page's race table is our transcription of the meet's schedule, not a quotation, so it follows the rule too. A name we quote keeps its own form: a video's title, or another meet's own race name (Clovis's "Division 2 (Large) Varsity").
+
 ## Schedule
 
 - One file per season, `assets/data/schedule-<id>.csv`, indexed by `assets/data/seasons.csv`. The current season is `CURRENT_SEASON` in `assets/js/schedule.js`; only its file changes, and past seasons are frozen.
