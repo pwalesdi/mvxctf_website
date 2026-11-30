@@ -37,7 +37,7 @@ Athlete names in the data files are intentional as they stand. Do not normalize,
 
 Woodward Park and CIF State times are "fastest in school history", never "school record". The Records pages are the actual record board, and this rule doesn't apply there.
 
-Divisions are Roman numerals: "Division II", never "Division 2" or "D2", in all our own wording (pages, data files, README). A meet page's race table is our transcription of the meet's schedule, not a quotation, so it follows the rule too. A name we quote keeps its own form: a video's title, or another meet's own race name (Clovis's "Division 2 (Large) Varsity").
+Divisions take Arabic numerals: "Division 2", never "Division II" (Patrick's preference), in all our own wording: page copy, captions, alt text, descriptions, the README. Where a table abbreviates (the records page's place cells), "D2". A meet page's race table is our transcription of the meet's schedule, not a quotation, so it follows the rule too. Quotations keep their own form: a video's title, another meet's race names (Clovis's "Division 2 (Large) Varsity", Woodbridge's "Div I"), another association's classification (TSSAA's "Division I Class AA"), and everything under `archive/`. Stored data values that code reads (`ncs-championships.csv`'s `division`, the `race` column in `source/data/`, which `build_xc_records.py` matches) still say "Division I" to "Division V": ask before changing them.
 
 ## Schedule
 
