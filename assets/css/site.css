@@ -653,8 +653,8 @@ figcaption .photo-credit{display:block;margin-top:2px;font-family:var(--display)
 /* ---------- State champions page (/state-champions/) ----------
    A dark opening with the podium photo whole, then the result, the seven runners, the road there, the photos.
    The seven get equal weight: one card each, the same size, in finish order. Each card's first child is its
-   2:3 picture box (.r-photo): a <figure> with her race frame, or, until a frame exists, a .r-bib card with her bib
-   number in the same box. A frame replaces a bib card with nothing else moving (README, "State champions page"). */
+   2:3 picture box (.r-photo): a <figure> with her race frame. The .r-bib card (her bib number in the same box) is the
+   fallback for all seven, never for some; the two swap with nothing else moving (README, "State champions page"). */
 .champ-open{background:#0E0B0A;color:#F5F0ED;padding-block:clamp(28px,4vw,52px)}
 .champ-open .eyebrow{color:#F3798A}
 .champ-h{margin:.12em 0 0;font-family:var(--display);font-stretch:62%;font-weight:800;text-transform:uppercase;font-size:clamp(3.6rem,13vw,10rem);line-height:.84;color:#fff}
