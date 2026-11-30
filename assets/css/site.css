@@ -781,6 +781,10 @@ html.takeover-off .takeover + .hero{display:block}
 .champ-bar .cb-k{color:#fff;font-weight:800}
 .champ-bar .cb-t{color:rgba(245,240,237,.75);font-weight:600}
 .champ-bar .cb-go{color:#F3798A;margin-left:8px}
+/* The bar's dot and arrow are decoration: CSS, with an empty alternative so screen readers skip them (README, "Words in
+   the markup, decoration in CSS"). The plain content line is the fallback for browsers without that syntax. */
+.champ-bar .cb-t::before{content:"· ";content:"· " / ""}
+.champ-bar .cb-go::after{content:" →";content:" →" / ""}
 .champ-bar:not([hidden]) ~ main .takeover{min-height:calc(100svh - 125px)}
 @media (max-width:760px){
   .champ-bar a{height:34px;font-size:.75rem;gap:6px}
