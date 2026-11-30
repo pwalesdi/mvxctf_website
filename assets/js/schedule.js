@@ -200,13 +200,15 @@
 
   /* ---------- schedule.html ---------- */
 
-  // full = the current season: all its columns and the "New" flag; past seasons
-  // drop Level and Time and never show the flag, whatever their file says.
+  // full = "current" (the current season: all its columns and the "New" flag) or
+  // "next" (a season listed above it in seasons.csv, built ahead: all its columns,
+  // no flag); false for a past season, which drops Level and Time and never shows
+  // the flag, whatever its file says.
   // A Results link shows only once the meet has happened (today counts), whatever
   // the file says, so a stale link can't pass off last year's results as this
   // year's. Undated meets haven't happened either.
   function rowHTML(m, full) {
-    var r = m.r, links = [], flag = full ? updateHTML(r) : "", extra = extraLink(m);
+    var r = m.r, links = [], flag = full === "current" ? updateHTML(r) : "", extra = extraLink(m);
     if (m.key && m.key <= todayKey() && safeUrl(r.results_url)) links.push(link(r.results_url, "Results"));
     if (extra) links.push(link(extra[0], extra[1]));
     return (flag ? '<tr class="is-new">' : "<tr>") +
@@ -254,6 +256,11 @@
       var body = document.getElementById("season-body");
       var eyebrow = document.querySelector(".sec-head .eyebrow");
       var shown = null;
+      // A season listed above the current one (a lower sort) is the next season,
+      // built ahead of the switch: shown like the current one, labelled "Next season".
+      var cur = byId[CURRENT_SEASON], nextSeason = null;
+      seasons.forEach(function (s) { if ((+s.sort || 0) < (+cur.sort || 0)) nextSeason = s; });
+      function mode(id) { return id === CURRENT_SEASON ? "current" : nextSeason && id === nextSeason.id ? "next" : false; }
 
       function wanted() { var p = seasonParam(); return byId[p] ? p : CURRENT_SEASON; }
 
@@ -261,7 +268,7 @@
         shown = id;
         var s = byId[id];
         select.value = id;
-        if (eyebrow) eyebrow.textContent = id === CURRENT_SEASON ? "This season" : "Past season";
+        if (eyebrow) eyebrow.textContent = mode(id) === "current" ? "This season" : mode(id) ? "Next season" : "Past season";
         // The tab title names the season shown, for people. The canonical link is
         // left as the HTML has it, schedule.html, for every season: ?season= is a
         // filter on one page, not a page of its own (README, "The schedule").
@@ -272,14 +279,21 @@
         body.innerHTML = '<p class="sched-status">Loading schedule…</p>';
         loadMeets(id).then(function (meets) {
           if (shown !== id) return; // a later choice won the race
-          if (id === CURRENT_SEASON) {
+          var md = mode(id);
+          if (md) {
             var today = todayKey();
             var upcoming = meets.filter(function (m) { return m.key && m.key >= today; });
             var completed = meets.filter(function (m) { return m.key && m.key < today; });
             var undated = meets.filter(function (m) { return !m.key; });
-            body.innerHTML = blockHTML("Upcoming", upcoming, "No upcoming meets.", true) +
-              blockHTML("Completed", completed, "No completed meets yet.", true) +
-              (undated.length ? blockHTML("Date to be announced", undated, "", true) : "");
+            // Nothing left this season but the next one is posted: say so, with a link,
+            // so its dates are one tap away while the site still leads with this season.
+            var upcomingHTML = md === "current" && !upcoming.length && nextSeason
+              ? '<div class="sched-block"><h2>Upcoming</h2><p class="sched-status">No upcoming meets this season. The <a href="?season=' +
+                esc(nextSeason.id) + '">' + esc(nextSeason.label) + " schedule</a> is posted.</p></div>"
+              : blockHTML("Upcoming", upcoming, "No upcoming meets.", md);
+            body.innerHTML = upcomingHTML +
+              blockHTML("Completed", completed, "No completed meets yet.", md) +
+              (undated.length ? blockHTML("Date to be announced", undated, "", md) : "");
           } else {
             // A past season is complete: one list, no Upcoming/Completed split.
             // Date, meet, location and links only.
