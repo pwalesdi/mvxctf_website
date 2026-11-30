@@ -178,7 +178,7 @@ section.tint{background:var(--surface)}
 .step ol{margin:2px 0 0;padding-left:1.1em;color:var(--ink-2);font-size:.9375rem;line-height:1.5;display:flex;flex-direction:column;gap:5px}
 .step .go{margin-top:auto;padding-top:12px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .step .go a{font-family:var(--display);font-stretch:92%;font-weight:700;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;text-decoration:none}
-.step .go a::after{content:" →"}
+.step .go a::after{content:" →";content:" →" / ""}
 
 .alert{margin-top:20px;display:flex;gap:12px;align-items:flex-start;background:var(--red-soft);border-left:3px solid var(--red);padding:14px 18px;border-radius:0 6px 6px 0}
 .alert p{font-size:.9375rem;line-height:1.5;color:var(--ink)}
@@ -231,7 +231,7 @@ td.day{font-family:var(--display);font-stretch:92%;font-weight:600;letter-spacin
 .card .t{font-family:var(--display);font-stretch:90%;font-weight:700;font-size:1rem;letter-spacing:.005em}
 .card .d{font-size:.875rem;color:var(--ink-2);line-height:1.5}
 .card .m{margin-top:auto;padding-top:10px;font-family:var(--display);font-stretch:92%;font-weight:700;font-size:.6875rem;letter-spacing:.09em;text-transform:uppercase;color:var(--red-ink)}
-.card .m::after{content:" →"}
+.card .m::after{content:" →";content:" →" / ""}
 
 /* ---------- contacts (compact) ---------- */
 .contact-row{display:flex;flex-wrap:wrap;gap:12px 40px;align-items:baseline;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding-block:18px}
@@ -499,7 +499,7 @@ div.card.static:hover{transform:none;border-color:var(--line)} /* coaches withou
    other arrowed links, so it reads as a link and not as another eyebrow label. */
 .coach-back{margin-bottom:18px}
 .coach-back a{color:inherit;text-decoration:none}
-.coach-back a::before{content:"← "}
+.coach-back a::before{content:"← ";content:"← " / ""}
 .coach-back a:hover{color:var(--red-ink)}
 .coach-hero{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:clamp(20px,4vw,40px);align-items:end;margin-bottom:clamp(28px,4vw,40px)}
 @media (max-width:600px){.coach-hero{grid-template-columns:minmax(0,1fr)}.coach-hero .coach-photo{max-width:240px}}
@@ -531,7 +531,7 @@ div.card.static:hover{transform:none;border-color:var(--line)} /* coaches withou
    so nothing jumps when they arrive. */
 .hero-copy .credit{min-height:1.6em}
 .hero-copy h1{min-height:.95em}
-.hero-copy .credit .photo-credit::before{content:" · "}
+.hero-copy .credit .photo-credit::before{content:" · ";content:" · " / ""}
 /* Home page: "Latest" news item (rendered by news.js; the section stays hidden until there is one),
    single-column schedule and practice blocks, and the clearance/donation pointers. */
 .latest{border-bottom:1px solid var(--line)}
@@ -550,7 +550,7 @@ section.latest{padding-block:clamp(28px,4vw,44px)}
   .latest-media img{width:100%;height:240px;object-position:50% 30%}
 }
 .latest-link{align-self:flex-start;font-family:var(--display);font-stretch:92%;font-weight:700;font-size:.8125rem;letter-spacing:.07em;text-transform:uppercase;text-decoration:none;color:var(--red-ink)}
-.latest-link::after{content:" →"}
+.latest-link::after{content:" →";content:" →" / ""}
 /* Latest as a carousel (news.js, two items or more). The items share one grid cell, so the block is as
    tall as its tallest item and nothing below it moves when it rotates; only the current one is visible.
    Controls: round buttons in the line colours, the current item's dot in red. */
