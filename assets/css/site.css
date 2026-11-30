@@ -732,6 +732,7 @@ html.takeover-off .takeover + .hero{display:block}
 .tko-k{margin:0;font-family:var(--display);font-stretch:88%;font-weight:700;font-size:.8125rem;letter-spacing:.16em;text-transform:uppercase;color:#F3798A}
 .tko-h{margin:.08em 0 0;font-family:var(--display);font-stretch:62%;font-weight:800;text-transform:uppercase;font-size:clamp(4.2rem,11.6vw,9.6rem);line-height:.84;letter-spacing:-.005em}
 .tko-h a{color:#fff;text-decoration:none}
+.tko-h .tko-short{display:none}
 .tko-h a:hover{color:#fff;text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.08em}
 .tko-sub{margin:12px 0 0;font-family:var(--display);font-stretch:88%;font-weight:800;font-size:clamp(.9375rem,1.5vw,1.25rem);letter-spacing:.12em;text-transform:uppercase;color:#E8455C}
 .tko-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:clamp(20px,3vw,44px);align-items:end;margin-top:clamp(16px,2.2vw,26px)}
@@ -748,15 +749,14 @@ html.takeover-off .takeover + .hero{display:block}
 /* Phones (760px and narrower, where STATE CHAMPIONS can't hold one line): the heading reads STATE CHAMPS, sized to
    fill the line; the kicker loses its dot and tightens to fit one line from 348px wide, balanced onto two below that;
    the names are half the heading (each step about 2x: the 15px sub line, the names, the heading), so they read as a
-   list. The HTML carries the desktop wording once, whole (.tko-long); the phone wording is the ::after text here,
-   which is also what screen readers hear on a phone. Splitting the desktop text into spans instead moved its glyphs
-   by a fraction of a pixel. */
+   list. Both wordings are in the HTML, never CSS-generated (screen readers, selection and in-page search all need the
+   text in the markup): the heading's .tko-long and .tko-short spans, one shown at each width, and the kicker's dot in
+   .tko-sep. */
 @media (max-width:760px){
   .takeover{min-height:calc(100svh - 126px);align-items:flex-start}
   .tko-k{font-size:.75rem;letter-spacing:.08em;text-wrap:balance}
-  .tko-k .tko-long,.tko-h .tko-long{display:none}
-  .tko-k::after{content:"CIF State Cross Country Championships 2026"}
-  .tko-h a::after{content:"State champs"}
+  .tko-sep,.tko-h .tko-long{display:none}
+  .tko-h .tko-short{display:inline}
   .tko-h{font-size:16.4vw}
   .tko-body{grid-template-columns:1fr;gap:16px}
   .tko-roll li{padding-block:4px}
