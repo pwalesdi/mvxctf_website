@@ -143,7 +143,7 @@
         (key ? "in the future" : "not a date") + ", so its update isn't shown.");
       return "";
     }
-    var meet = dateKey(r.date), upcoming = meet !== "" && meet >= todayKey();
+    var meet = endKey(r, dateKey(r.date)), upcoming = meet !== "" && meet >= todayKey();
     return r.update_note && (age < UPDATE_DAYS || upcoming) ? key : "";
   }
 
@@ -168,9 +168,42 @@
     var href = safeUrl(m.r.extra_url), u = href && new URL(href);
     if (!href) return null;
     if (u.origin === window.location.origin && MEET_PAGE.test(u.pathname)) {
-      return [href, m.key && m.key < todayKey() ? "Meet page" : "Race schedule"];
+      return [href, m.key && m.end < todayKey() ? "Meet page" : "Race schedule"];
     }
     return m.r.extra_label ? [href, m.r.extra_label] : null;
+  }
+
+  // A meet's last day (README, "Columns": end_date), so every "is it over" rule
+  // keeps a multi-day meet current through its last day. A one-day meet, an
+  // undated one, or an end_date that isn't a date on or after the start ends on
+  // its own date (warn: say so in the console, once, from prepare()).
+  function endKey(r, key, warn) {
+    if (!r.end_date || !key) return key;
+    var end = dateKey(r.end_date);
+    if (end && end >= key) return end;
+    if (warn) console.warn("end_date \"" + r.end_date + "\" for \"" + r.meet + "\" isn't a date on or after its date, so it's ignored.");
+    return key;
+  }
+
+  // A meet's date in pieces that mustn't break inside: ["Fri, Apr 9"]; a multi-day
+  // meet ["Fri–Sat,", "Apr 9–10"], or across a month ["Fri, Apr 30 –", "Sat, May 1"].
+  function spanParts(key, end) {
+    if (!key || !end || end === key) return [formatDate(key)];
+    var a = dayParts(key), b = dayParts(end);
+    return a.mon === b.mon ? [a.wd + "–" + b.wd + ",", a.mon + " " + a.d + "–" + b.d] : [formatDate(key) + " –", formatDate(end)];
+  }
+  function formatSpan(key, end) { return spanParts(key, end).join(" "); }
+  // The Date cell: each piece kept whole (.nowrap), so a narrow column breaks
+  // only between them ("Fri–Sat," / "Apr 9–10"); short drops the commas (phones).
+  // A one-day date is plain text, as it always was.
+  function spanHTML(key, end, short) {
+    var parts = spanParts(key, end), clean = function (p) { return esc(short ? p.replace(/,/g, "") : p); };
+    if (parts.length === 1) return clean(parts[0]);
+    return parts.map(function (p) { return '<span class="nowrap">' + clean(p) + "</span>"; }).join(" ");
+  }
+  function dayParts(key) {
+    var p = key.split("-"), dt = new Date(+p[0], +p[1] - 1, +p[2]);
+    return { wd: dt.toLocaleDateString("en-US", { weekday: "short" }), mon: dt.toLocaleDateString("en-US", { month: "short" }), d: +p[2] };
   }
 
   function formatDate(key) {
@@ -183,7 +216,8 @@
   // Sorted ascending by date; undated rows go last.
   function prepare(records) {
     var meets = records.filter(function (r) { return r.meet; }).map(function (r) {
-      return { r: r, key: dateKey(r.date) };
+      var key = dateKey(r.date);
+      return { r: r, key: key, end: endKey(r, key, true) };
     });
     meets.sort(function (a, b) {
       if (a.key === b.key) return 0;
@@ -214,8 +248,8 @@
     return (flag ? '<tr class="is-new">' : "<tr>") +
       // data-label feeds the stacked phone layout; the date has a long
       // (desktop) and short (phone) form, toggled in CSS.
-      '<td class="day" data-label="Date"><span class="d-long">' + esc(formatDate(m.key)) +
-        '</span><span class="d-short">' + esc(formatDate(m.key).replace(",", "")) + "</span></td>" +
+      '<td class="day" data-label="Date"><span class="d-long">' + spanHTML(m.key, m.end) +
+        '</span><span class="d-short">' + spanHTML(m.key, m.end, true) + "</span></td>" +
       '<td class="event" data-label="Meet">' + esc(r.meet) + flag + (r.notes ? '<span class="note">' + esc(r.notes) + "</span>" : "") + "</td>" +
       '<td data-label="Location">' + (r.location ? link(r.map_url, r.location) : "") + "</td>" +
       (full ? '<td data-label="Level">' + esc(r.level) + "</td>" +
@@ -282,8 +316,9 @@
           var md = mode(id);
           if (md) {
             var today = todayKey();
-            var upcoming = meets.filter(function (m) { return m.key && m.key >= today; });
-            var completed = meets.filter(function (m) { return m.key && m.key < today; });
+            // A multi-day meet stays under Upcoming through its last day.
+            var upcoming = meets.filter(function (m) { return m.key && m.end >= today; });
+            var completed = meets.filter(function (m) { return m.key && m.end < today; });
             var undated = meets.filter(function (m) { return !m.key; });
             // Nothing left this season but the next one is posted: say so, with a link,
             // so its dates are one tap away while the site still leads with this season.
@@ -322,14 +357,15 @@
 
   /* ---------- index.html ---------- */
 
-  // The next meet, today's included: on its own date it reads "Today:" instead
-  // of "Next:", and it rolls over to the following meet at midnight Pacific.
+  // The next meet, today's included: on its own date (any of a multi-day meet's
+  // days) it reads "Today:" instead of "Next:", and it rolls over to the
+  // following meet at midnight Pacific after its last day.
   function renderNextMeet(li, meets) {
     var today = todayKey();
-    var next = meets.filter(function (m) { return m.key && m.key >= today; })[0];
+    var next = meets.filter(function (m) { return m.key && m.end >= today; })[0];
     if (!next) { li.parentNode.removeChild(li); return; }
-    li.querySelector(".t").innerHTML = '<span class="next-label">' + (next.key === today ? "Today:" : "Next:") + "</span> " + esc(next.r.meet);
-    li.querySelector(".m").innerHTML = esc(formatDate(next.key));
+    li.querySelector(".t").innerHTML = '<span class="next-label">' + (next.key <= today ? "Today:" : "Next:") + "</span> " + esc(next.r.meet);
+    li.querySelector(".m").innerHTML = esc(formatSpan(next.key, next.end));
   }
 
   // The home page's "New" row, inserted right under the next-meet line: the
@@ -339,7 +375,7 @@
   function renderUpdate(li, meets) {
     var today = todayKey(), best = null, bestKey = "";
     meets.forEach(function (m) {
-      if (!m.key || m.key < today) return;
+      if (!m.key || m.end < today) return;
       var key = activeUpdate(m.r);
       if (key && key > bestKey) { best = m; bestKey = key; }
     });
