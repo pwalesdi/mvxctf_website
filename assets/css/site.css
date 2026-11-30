@@ -549,6 +549,20 @@ section.latest{padding-block:clamp(28px,4vw,44px)}
   .latest-media{max-width:none}
   .latest-media img{width:100%;height:240px;object-position:50% 30%}
 }
+/* No photo: a card in the photo's place (news.csv's card_label and card), the photo's height, so the item takes
+   a photo's room and the carousel shows no hole. The takeover's idiom on its dark: names in the condensed display
+   face, times in mono, the label in its pink. Not gold: on this site gold means a State title. The type scales
+   with the card (cqw), so a long name fits a narrow one. Screen readers skip it (aria-hidden in news.js); every
+   word on it is also in the body. Top-aligned on wider screens, where a photo's top edge is. */
+.latest-card{display:flex;flex-direction:column;justify-content:center;width:340px;height:300px;padding:22px 24px;border-radius:6px;background:#0E0B0A;color:#F5F0ED;container-type:inline-size}
+.latest-card p{margin:0}
+.latest-card .lc-k{margin-bottom:14px;font-family:var(--display);font-stretch:88%;font-weight:700;font-size:.6875rem;letter-spacing:.14em;text-transform:uppercase;color:#F3798A}
+.latest-card .lc-row{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:baseline;padding:10px 0 12px;border-top:1px solid rgba(245,240,237,.16)}
+.latest-card .lc-n{font-family:var(--display);font-stretch:62%;font-weight:800;font-size:clamp(1.5rem,13cqw,2.5rem);line-height:.95;text-transform:uppercase}
+.latest-card .lc-f{font-family:var(--mono);font-size:clamp(.875rem,6.2cqw,1.125rem);white-space:nowrap}
+.latest-card .lc-note{grid-column:1 / -1;margin-top:6px;font-family:var(--display);font-stretch:88%;font-weight:700;font-size:.6875rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(245,240,237,.6)}
+@media (min-width:641px){.latest-card{align-self:flex-start}}
+@media (max-width:640px){.latest-card{width:auto;height:240px;padding:18px 20px}}
 .latest-link{align-self:flex-start;font-family:var(--display);font-stretch:92%;font-weight:700;font-size:.8125rem;letter-spacing:.07em;text-transform:uppercase;text-decoration:none;color:var(--red-ink)}
 .latest-link::after{content:" →";content:" →" / ""}
 /* Latest as a carousel (news.js, two items or more). The items share one grid cell, so the block is as

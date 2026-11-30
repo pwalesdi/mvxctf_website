@@ -1,10 +1,11 @@
 /* "Latest" on the home page (index.html): the newest news item, or a carousel
    of up to MAX_ITEMS of them, newest first.
    Reads assets/data/news.csv (date, headline, body, link_label, link_url,
-   image, image_alt, image_credit) and renders into #latest. Needs csv.js
-   first; photos.js (loaded after it) adds the photo credit, from
-   photo-credits.csv when the image is listed there, otherwise from
-   image_credit.
+   image, image_alt, image_credit, card_label, card) and renders into
+   #latest. Needs csv.js first; photos.js (loaded after it) adds the photo
+   credit, from photo-credits.csv when the image is listed there, otherwise
+   from image_credit. An item with no photo shows its card, if it has one, in
+   the photo's place.
    One item renders as a single block with no controls. Two or more become a
    carousel that moves on every ROTATE_MS, with a pause button, previous/next
    arrows and a dot per item. They are plain buttons, so they work by keyboard;
@@ -51,13 +52,32 @@
     return m ? m[1] + ("0" + m[2]).slice(-2) + ("0" + m[3]).slice(-2) : "";
   }
 
+  // An item with no photo can have a card in the photo's place: card_label on
+  // top, then up to three rows from card, "name|figure|note" separated by ";"
+  // (figure and note optional). Screen readers skip it: every word on it must
+  // also be in the body (README, "Home page").
+  function cardHTML(item) {
+    var rows = (item.card || "").split(";").map(function (r) {
+      return r.split("|").map(function (s) { return s.trim(); });
+    }).filter(function (r) { return r[0]; }).slice(0, 3);
+    if (!rows.length) return "";
+    return '<div class="latest-media latest-card" aria-hidden="true">' +
+        (item.card_label ? '<p class="lc-k">' + esc(item.card_label) + "</p>" : "") +
+        rows.map(function (r) {
+          return '<p class="lc-row"><span class="lc-n">' + esc(r[0]) + "</span>" +
+            (r[1] ? '<span class="lc-f">' + esc(r[1]) + "</span>" : "") +
+            (r[2] ? '<span class="lc-note">' + esc(r[2]) + "</span>" : "") + "</p>";
+        }).join("") +
+      "</div>";
+  }
+
   // One item. A lone item is exactly this; a carousel slide adds a class and
   // the slide attributes.
   function itemHTML(item, cls, attrs) {
-    var href = safeUrl(item.link_url), src = safeUrl(item.image);
-    return '<div class="latest-item' + (src ? " has-media" : "") + (cls || "") + '"' + (attrs || "") + ">" +
+    var href = safeUrl(item.link_url), src = safeUrl(item.image), card = src ? "" : cardHTML(item);
+    return '<div class="latest-item' + (src || card ? " has-media" : "") + (cls || "") + '"' + (attrs || "") + ">" +
         (src ? '<figure class="latest-media"><img src="' + esc(src) + '" alt="' + esc(item.image_alt) + '" loading="lazy" decoding="async"' +
-          (item.image_credit ? ' data-credit="' + esc(item.image_credit) + '"' : "") + "></figure>" : "") +
+          (item.image_credit ? ' data-credit="' + esc(item.image_credit) + '"' : "") + "></figure>" : card) +
         '<div class="latest-text">' +
           '<p class="eyebrow">Latest' + (item.date ? '<span aria-hidden="true"> &middot; </span><span class="sr-only">, </span>' + esc(formatDate(item.date)) : "") + "</p>" +
           "<h2>" + esc(item.headline) + "</h2>" +
