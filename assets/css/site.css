@@ -700,7 +700,9 @@ figcaption .photo-credit{display:block;margin-top:2px;font-family:var(--display)
   .runner + .runner{border-top:1px solid var(--line)}
   .runner .r-pl{grid-row:1 / span 2;font-size:1.75rem}
   .runner .r-meta{flex-direction:row;gap:0}
-  .runner .r-grade::before{content:"\00B7";margin:0 .5em}
+  /* The dot between time and grade is decoration, not content: the empty alternative after "/" keeps screen readers
+     from reading "middle dot". The first content line is the fallback for browsers without that syntax. */
+  .runner .r-grade::before{content:"\00B7";content:"\00B7" / "";margin:0 .5em}
   .runner:has(.r-photo){grid-template-columns:min(42%,160px) minmax(0,1fr);grid-template-rows:1fr auto auto auto 1fr;column-gap:14px;padding:0 14px 0 0}
   .runner .r-photo{grid-column:1;grid-row:1 / -1;margin:0}
   .runner .r-photo img,.runner .r-bib{aspect-ratio:1/1}
