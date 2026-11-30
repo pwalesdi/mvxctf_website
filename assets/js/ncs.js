@@ -52,6 +52,15 @@
       '<span class="sr-only"> results' + (link.pdf ? " (PDF)" : "") + "</span></a></td>";
   }
 
+  // The Division column is our own categorization of the program's history, so it
+  // follows the house style ("Division 2", CLAUDE.md, "Wording") at render time; the
+  // CSV keeps its stored values ("Division II", "3A"). Anything else shows as stored.
+  var ROMAN = { I: "1", II: "2", III: "3", IV: "4", V: "5" };
+  function divisionLabel(d) {
+    var m = /^Division (I|II|III|IV|V)$/.exec(d || "");
+    return m ? "Division " + ROMAN[m[1]] : d;
+  }
+
   // An empty place shows as an em dash; its note (e.g. "Place unknown") is
   // kept for hover and screen readers.
   function placeCell(r) {
@@ -79,7 +88,7 @@
         } else {
           cells = placeCell(g) + placeCell(b);
         }
-        return "<tr>" + yearCell(y, links[y]) + "<td>" + esc(any.division) + "</td>" + cells + "</tr>";
+        return "<tr>" + yearCell(y, links[y]) + "<td>" + esc(divisionLabel(any.division)) + "</td>" + cells + "</tr>";
       }).join("") +
       "</tbody></table></div></div>";
   }
