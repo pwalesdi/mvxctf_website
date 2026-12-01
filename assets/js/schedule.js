@@ -193,13 +193,25 @@
     return a.mon === b.mon ? [a.wd + "–" + b.wd + ",", a.mon + " " + a.d + "–" + b.d] : [formatDate(key) + " –", formatDate(end)];
   }
   function formatSpan(key, end) { return spanParts(key, end).join(" "); }
-  // The Date cell: each piece kept whole (.nowrap), so a narrow column breaks
-  // only between them ("Fri–Sat," / "Apr 9–10"); short drops the commas (phones).
-  // A one-day date is plain text, as it always was.
+  // The Date cell: a multi-day date in its pieces, each kept whole (.nowrap);
+  // short drops the commas (phones). A one-day date is plain text. The whole
+  // cell is one line at every width (site.css, .sched td.day), so it never
+  // breaks between the pieces either.
   function spanHTML(key, end, short) {
     var parts = spanParts(key, end), clean = function (p) { return esc(short ? p.replace(/,/g, "") : p); };
     if (parts.length === 1) return clean(parts[0]);
     return parts.map(function (p) { return '<span class="nowrap">' + clean(p) + "</span>"; }).join(" ");
+  }
+  // The Time cell: each time kept whole (.nowrap), so a narrow column breaks only
+  // between two times, after the comma or semicolon that separates them:
+  // "Boys 7:40 AM," / "Girls 10:00 AM". Never inside one ("Doors open 3:30 PM").
+  // One outer span: on phones the cell is a label/value grid, and each child
+  // element would be a grid item of its own.
+  function timeHTML(t) {
+    if (!t) return "";
+    return "<span>" + t.replace(/([,;])\s+/g, "$1\u0000").split("\u0000").map(function (p) {
+      return '<span class="nowrap">' + esc(p) + "</span>";
+    }).join(" ") + "</span>";
   }
   function dayParts(key) {
     var p = key.split("-"), dt = new Date(+p[0], +p[1] - 1, +p[2]);
@@ -253,7 +265,7 @@
       '<td class="event" data-label="Meet">' + esc(r.meet) + flag + (r.notes ? '<span class="note">' + esc(r.notes) + "</span>" : "") + "</td>" +
       '<td data-label="Location">' + (r.location ? link(r.map_url, r.location) : "") + "</td>" +
       (full ? '<td data-label="Level">' + esc(r.level) + "</td>" +
-        '<td class="time" data-label="Time">' + esc(r.time) + "</td>" : "") +
+        '<td class="time" data-label="Time">' + timeHTML(r.time) + "</td>" : "") +
       '<td class="links" data-label="Links">' + (links.length ? "<span>" + links.join("") + "</span>" : "") + "</td>" +
       "</tr>";
   }

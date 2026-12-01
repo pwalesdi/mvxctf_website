@@ -283,6 +283,15 @@ th.num{text-align:right}
 .sched td{vertical-align:top}
 .sched .note{display:block;font-size:.8125rem;color:var(--ink-3);line-height:1.45;margin-top:3px}
 .sched td.links a{display:block;white-space:nowrap}
+/* A date is one line at every width, in every season: "Mon, Feb 8" never leaves "8" on a line of its own, and a
+   multi-day date never breaks between its pieces. On computers the column takes the date's width; on phones the
+   short form fits beside its label. */
+.sched td.day{white-space:nowrap}
+/* A Time cell breaks only between two times: schedule.js keeps each one whole (.nowrap), so "Boys 7:40 AM, Girls
+   10:00 AM" stacks in two lines wherever the table gives the column less than its full width (every width in 2026 XC,
+   where the meet names and notes take the room; that row is no taller, its meet cell being taller still), but "10:00"
+   and "AM" never part. Overrides td.time's nowrap above. */
+.sched td.time{white-space:normal}
 .sched .d-short{display:none}
 /* "New" flag on a just-updated row (schedule.js, UPDATE_DAYS): a solid red pill and the note
    in red under the meet name, and the row tinted like a highlighted record row. */
@@ -307,7 +316,7 @@ th.num{text-align:right}
   .sched td.event{order:-1;margin-bottom:4px;font-family:var(--display);font-stretch:88%;font-weight:700;font-size:1.0625rem;letter-spacing:.005em;line-height:1.25}
   .sched td.event .note{font-family:var(--body);font-stretch:100%;font-weight:400;letter-spacing:0}
   .sched td.time{font-size:.8125rem}
-  .sched td.time,.sched td.links a{white-space:normal}
+  .sched td.links a{white-space:normal}
   .sched td.links span{display:flex;flex-direction:column;gap:4px}
   .sched .d-long{display:none}
   .sched .d-short{display:inline}
