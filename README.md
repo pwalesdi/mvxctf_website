@@ -187,7 +187,7 @@ Columns are matched by header name, so their order doesn't matter. Header names 
 | `meet` | Event name. Rows without one are skipped. Commas are fine. |
 | `sport` | `XC` or `TF` |
 | `level` | All Athletes, Select Athletes, Varsity Athletes, All Parents, All Athletes & Family |
-| `location` | Plain text |
+| `location` | Plain text. **Track rows name only the venue**, with no city, however far away: "J. Serra HS", "Arcadia High School", "Buchanan HS". **Cross country adds the city for out-of-area parks**: "Woodward Park, Fresno, CA", "Great Park, Irvine, CA". The rule is per sport, not site-wide, so don't make one sport match the other. Past files are frozen, so a row that predates the rule stays as it is (2022 track's "Univ. Washington, Seattle"). |
 | `map_url` | Optional. Makes the location a link. |
 | `time` | Free text, printed as-is ("7:30 AM", "Boys 7:40 AM, Girls 10:00 AM") |
 | `results_url` | Optional. Shows a "Results" link. Where we hold the final results, point it at our copy (a relative path such as `results-archive.html#m-2026-09-19-woodbridge-invitational`). |
