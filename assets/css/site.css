@@ -301,10 +301,12 @@ th.num{text-align:right}
 /* The same flag on the home page: a tinted row under "Next meet" (schedule.js, #next-update). */
 .linklist .is-new a,.linklist .is-new a:hover{background:var(--red-soft)}
 
-/* Computers and tablets: a dense table, about twice as many meets on a screen as before November 30, 2026 (2026 XC
+/* 736px and wider: a dense table, about twice as many meets on a screen as before November 30, 2026 (2026 XC
    at 1280px: 1201px tall, now 676px). Smaller type, 4px of padding above and below a cell, notes tight under the
-   meet name. */
-@media (min-width:640px){
+   meet name. 736 is just above the narrowest width at which no season's table scrolls sideways more than 16px (735,
+   set by 2026 XC; 15px at 736): a few pixels of scroll hide nothing, 50 to 100 do. Measured against the current
+   data; to re-measure, see README, "The schedule". Three media queries carry it: this one and two at 735.98px. */
+@media (min-width:736px){
   .sched{font-size:.875rem}
   .sched th,.sched td{padding:4px 10px;line-height:1.3}
   .sched th{padding-block:5px}
@@ -325,10 +327,10 @@ th.num{text-align:right}
   .sched td:not(.links) a{padding-block:2.5px}
 }
 
-/* Phones: each meet is a short entry between hairlines (until November 30, 2026, a bordered card with a label
-   beside each value): the date on a line of its own, the meet name under it, then the details on one line,
-   divided by dots. Empty cells disappear. */
-@media (max-width:639.98px){
+/* Phones and narrow tablets (under 736px, where a table would scroll more than 16px): each meet is a short entry
+   between hairlines (until November 30, 2026, a bordered card with a label beside each value): the date on a line of
+   its own, the meet name under it, then the details on one line, divided by dots. Empty cells disappear. */
+@media (max-width:735.98px){
   .sched-panel{background:none;border:0;border-radius:0;overflow:visible}
   .sched-panel .table-scroll{overflow:visible}
   .sched thead{display:none}
@@ -357,14 +359,14 @@ th.num{text-align:right}
      don't change. */
   .sched td a{display:inline-block;padding-block:3px}
   .sched td.links a{display:inline-block;margin-right:10px;white-space:normal}
-  .sched .d-long{display:none}
-  .sched .d-short{display:inline}
   .sched tr.is-new{background:var(--red-soft);border-left:3px solid var(--red);padding-left:8px} /* the whole entry, not cell by cell */
   .sched tr.is-new td{background:none}
 }
+/* Phones: the short date, without its commas ("Fri–Sat Apr 9–10"). From 640px the entry's date line has the room. */
+@media (max-width:639.98px){.sched .d-long{display:none}.sched .d-short{display:inline}}
 /* Without :has() (before Safari 15.4, Chrome 105, Firefox 121) there are no dots, so keep the details apart. */
 @supports not selector(:has(*)){
-  @media (max-width:639.98px){.sched td.event ~ td:not(:empty){margin-right:.6em}}
+  @media (max-width:735.98px){.sched td.event ~ td:not(:empty){margin-right:.6em}}
 }
 
 /* ---------- record book components (from Monte Vista at State) ---------- */
