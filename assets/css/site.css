@@ -285,7 +285,7 @@ th.num{text-align:right}
 .sched td.links a{display:block;white-space:nowrap}
 /* A date is one line at every width, in every season: "Mon, Feb 8" never leaves "8" on a line of its own, and a
    multi-day date never breaks between its pieces. On computers the column takes the date's width; on phones the
-   short form fits beside its label. */
+   date has a line of its own. */
 .sched td.day{white-space:nowrap}
 /* A Time cell breaks only between two times: schedule.js keeps each one whole (.nowrap), so "Boys 7:40 AM, Girls
    10:00 AM" stacks in two lines wherever the table gives the column less than its full width (every width in 2026 XC,
@@ -301,28 +301,70 @@ th.num{text-align:right}
 /* The same flag on the home page: a tinted row under "Next meet" (schedule.js, #next-update). */
 .linklist .is-new a,.linklist .is-new a:hover{background:var(--red-soft)}
 
-/* Phones: each meet becomes a card. Meet name is the heading; every other
-   cell is a label/value row; empty cells disappear. */
+/* Computers and tablets: a dense table, about twice as many meets on a screen as before November 30, 2026 (2026 XC
+   at 1280px: 1201px tall, now 676px). Smaller type, 4px of padding above and below a cell, notes tight under the
+   meet name. */
+@media (min-width:640px){
+  .sched{font-size:.875rem}
+  .sched th,.sched td{padding:4px 10px;line-height:1.3}
+  .sched th{padding-block:5px}
+  .sched .note{font-size:.75rem;margin-top:0;line-height:1.25}
+  .sched .sched-new{font-size:.75rem;margin-top:1px;line-height:1.25}
+  .sched td.time,.sched td.links{font-size:.8125rem}
+  .sched-block h2{margin-bottom:8px}
+  .sched-block + .sched-block{margin-top:24px}
+  /* Every link is a tap target at least 24px tall, from padding on the link itself, so rows without links are no
+     taller. A Links-column link is 16.9px of text and 4px above and below: 24.9px. The first and last reach into the
+     cell's own 4px padding instead of pushing the row out, so a cell with one link is no taller than without the
+     padding, and two stacked links don't overlap (each two-link row is 8px taller). A location link is inline, so its
+     padding adds to what can be tapped without moving the line: the font's 20px plus 2.5px above and below, 25px,
+     inside the row's 27px. */
+  .sched td.links a{padding-block:4px}
+  .sched td.links a:first-child{margin-top:-4px}
+  .sched td.links a:last-child{margin-bottom:-4px}
+  .sched td:not(.links) a{padding-block:2.5px}
+}
+
+/* Phones: each meet is a short entry between hairlines (until November 30, 2026, a bordered card with a label
+   beside each value): the date on a line of its own, the meet name under it, then the details on one line,
+   divided by dots. Empty cells disappear. */
 @media (max-width:639.98px){
   .sched-panel{background:none;border:0;border-radius:0;overflow:visible}
   .sched-panel .table-scroll{overflow:visible}
   .sched thead{display:none}
   .sched,.sched tbody,.sched tr,.sched td{display:block}
-  .sched tr{display:flex;flex-direction:column;gap:6px;background:var(--ground);border:1px solid var(--line);border-radius:8px;padding:18px 20px 20px}
-  .sched tr + tr{margin-top:12px}
+  .sched tr{padding:7px 2px 8px;border-bottom:1px solid var(--line)}
+  .sched tbody tr:first-child{border-top:1px solid var(--line)}
   .sched td,.sched tbody tr:last-child td{padding:0;border-bottom:0}
-  .sched td:not(.event){display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:baseline;font-size:.9375rem}
-  .sched td:not(.event)::before{content:attr(data-label);font-family:var(--display);font-stretch:90%;font-weight:700;font-size:.6875rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
-  .sched td.event{order:-1;margin-bottom:4px;font-family:var(--display);font-stretch:88%;font-weight:700;font-size:1.0625rem;letter-spacing:.005em;line-height:1.25}
-  .sched td.event .note{font-family:var(--body);font-stretch:100%;font-weight:400;letter-spacing:0}
-  .sched td.time{font-size:.8125rem}
-  .sched td.links a{white-space:normal}
-  .sched td.links span{display:flex;flex-direction:column;gap:4px}
+  .sched td.day{font-size:.75rem;line-height:1.3;font-weight:700;letter-spacing:.02em;color:var(--ink-2)}
+  .sched td.event{margin:1px 0;font-family:var(--display);font-stretch:88%;font-weight:700;font-size:.9375rem;letter-spacing:.005em;line-height:1.25;color:var(--ink)}
+  .sched td.event .note{margin:0;font-family:var(--body);font-stretch:100%;font-weight:400;letter-spacing:0}
+  .sched td.event .sched-new{margin:0}
+  /* The details share one line and one baseline: cells align to the top elsewhere, and a link's padding would set
+     its own cell's text 3px below the others'. */
+  .sched td:not(.event):not(.day){display:inline;vertical-align:baseline;font-size:.8125rem;line-height:1.4;color:var(--ink-2)}
+  /* An empty cell stays out: its label would be read with nothing after it. More specific than the rule above. */
+  .sched tr td:not(.event):empty{display:none}
+  /* The column names ("Date", "Location"…) are hidden from sight but still read: a screen reader hears each value
+     after its name, as in the table. Hidden the way .sr-only hides text. Leave content:attr(data-label) as it is:
+     the words are in the markup, in each cell's data-label (README, "The schedule"). */
+  .sched td:not(.event)::before{content:attr(data-label);position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  /* A dot follows every detail that has another after it. Decoration, so screen readers skip it; in the body face,
+     since after a time it would otherwise take Space Mono's wide spaces. */
+  .sched td.event ~ td:not(:empty):has(~ td:not(:empty))::after{content:" · ";content:" · " / "";font-family:var(--body);color:var(--ink-3)}
+  /* Every link is a tap target at least 24px tall: an inline block, 18.2px of text and 3px above and below, 24.2px.
+     A line with a link grows to fit it, so a link that wraps under another never overlaps it; lines without links
+     don't change. */
+  .sched td a{display:inline-block;padding-block:3px}
+  .sched td.links a{display:inline-block;margin-right:10px;white-space:normal}
   .sched .d-long{display:none}
   .sched .d-short{display:inline}
-  .sched td:empty{display:none} /* after the grid rule: same specificity */
-  .sched tr.is-new{background:var(--red-soft);border-color:var(--red);border-left-width:3px} /* the whole card, not cell by cell */
+  .sched tr.is-new{background:var(--red-soft);border-left:3px solid var(--red);padding-left:8px} /* the whole entry, not cell by cell */
   .sched tr.is-new td{background:none}
+}
+/* Without :has() (before Safari 15.4, Chrome 105, Firefox 121) there are no dots, so keep the details apart. */
+@supports not selector(:has(*)){
+  @media (max-width:639.98px){.sched td.event ~ td:not(:empty){margin-right:.6em}}
 }
 
 /* ---------- record book components (from Monte Vista at State) ---------- */
