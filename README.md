@@ -194,7 +194,7 @@ Columns are matched by header name, so their order doesn't matter. Header names 
 | `end_date` | Optional, for a meet over more than one day: its last day, same format. The meet stays current through it (see "A multi-day meet is one row" above) and the Date cell shows the span. Empty for a one-day meet. One that isn't a date on or after `date` is ignored, and the browser console says so. Only files that need it have the column. |
 | `meet` | Event name. Rows without one are skipped. Commas are fine. |
 | `sport` | `XC` or `TF` |
-| `level` | All Athletes, Select Athletes, Varsity Athletes, All Parents, All Athletes & Family |
+| `level` | All Athletes, Select Athletes, Varsity Athletes, All Parents, All Athletes & Family. Qualifying Athletes for a meet entered only by individual qualifiers: Brooks Nationals in 2026 cross country, as the 2022 and 2023 track files use it for the EBAL Championships (their NCS and State rows read Varsity/Qualifying Athletes) |
 | `location` | Plain text. **Track rows name only the venue**, with no city, anywhere in California, however far away: "J. Serra HS", "Arcadia High School", "Buchanan HS". **An out-of-state track meet gets its city**: "Univ. Washington, Seattle" (2022), "Eugene, OR" (Nike Outdoor Nationals, 2027). **Cross country adds the city for out-of-area parks**: "Woodward Park, Fresno, CA", "Great Park, Irvine, CA". The rule is per sport, not site-wide, so don't make one sport match the other. |
 | `map_url` | Optional. Makes the location a link. |
 | `time` | Free text, printed as-is ("7:30 AM", "Boys 7:40 AM, Girls 10:00 AM") |
