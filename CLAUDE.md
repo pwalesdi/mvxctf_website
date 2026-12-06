@@ -39,6 +39,15 @@ Woodward Park and CIF State times are "fastest in school history", never "school
 
 Divisions take Arabic numerals: "Division 2", never "Division II" (Patrick's preference), in all our own wording: page copy, captions, alt text, descriptions, the README. Where a table abbreviates (the records page's place cells), "D2". A meet page's race table is our transcription of the meet's schedule, not a quotation, so it follows the rule too. Quotations keep their own form: a video's title, another meet's race names (Clovis's "Division 2 (Large) Varsity", Woodbridge's "Div I"), another association's classification (TSSAA's "Division I Class AA"), and everything under `archive/`. Stored data values keep their own form, and the page decides what to show. `ncs-championships.csv`'s `division` stays "Division II" in the file and `ncs.js` renders it "Division 2": the NCS table is our own categorization of the program's history. **The records page's Race column keeps "Division II" on purpose**: it prints each timer's race name exactly as published, beside names like "Varsity- Extra Large Blue", so its State rows are quotations, and converting only those would make the column half-verbatim. On that page "Division 2" and "Division II" sit side by side by design, not by oversight. The `race` column in `source/data/`, which `build_xc_records.py` matches, stays as it is.
 
+**The head coach's bio is kept current** (`team/patrick-wales-dinan/index.html`). A major accomplishment goes in when it happens, in the bio's existing style, without waiting to be asked or for the season to end. The bar:
+
+- **In**: team titles at league, section or state level; a team qualifying for the state meet; an individual qualifying for a state or national championship; an individual top-ten finish at the CIF State meet; school records, team or individual.
+- **Out**: invitational wins and regular-season results; personal bests that aren't school records; anything not yet run.
+
+A school record is a mark on the Records pages. A Woodward Park or CIF State time that's "fastest in school history" (above) isn't one, so it doesn't qualify on its own.
+
+The bar is a floor, not a ceiling: what's In always goes in without being asked, and what's Out doesn't go in on its own. It forbids nothing else, so never strip a line from the bio for falling outside it. The README's "Post-season checklist" is a separate seasonal review that also rechecks the bio's running totals, and the Clovis marks belong in it.
+
 ## Schedule
 
 - One file per season, `assets/data/schedule-<id>.csv`, indexed by `assets/data/seasons.csv`. The current season is `CURRENT_SEASON` in `assets/js/schedule.js`; only its file changes, and past seasons are frozen.
