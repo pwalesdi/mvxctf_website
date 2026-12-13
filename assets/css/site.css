@@ -303,9 +303,12 @@ th.num{text-align:right}
 
 /* 736px and wider: a dense table, about twice as many meets on a screen as before November 30, 2026 (2026 XC
    at 1280px: 1201px tall, now 676px). Smaller type, 4px of padding above and below a cell, notes tight under the
-   meet name. 736 is just above the narrowest width at which no season's table scrolls sideways more than 16px (735,
-   set by 2026 XC; 15px at 736): a few pixels of scroll hide nothing, 50 to 100 do. Measured against the current
-   data; to re-measure, see README, "The schedule". Three media queries carry it: this one and two at 735.98px. */
+   meet name. 736 is the narrowest width at which no season's table scrolls sideways more than 16px: a few pixels of
+   scroll hide nothing, 50 to 100 do. 2026 XC sets it: 17px at 735, 16 at 736, 15 at 737 (since December 13, 2026; when
+   the breakpoint was set, the narrowest was 735, with 15px at 736). The 16px threshold has no margin left: the next long meet name or link
+   label on the 2026 cross country table will push it past 16, and the breakpoint will need re-measuring. Measured
+   against the current data; to re-measure, see README, "The schedule". Three media queries carry it: this one and two
+   at 735.98px. */
 @media (min-width:736px){
   .sched{font-size:.875rem}
   .sched th,.sched td{padding:4px 10px;line-height:1.3}
