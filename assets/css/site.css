@@ -606,8 +606,9 @@ section.latest{padding-block:clamp(28px,4vw,44px)}
   .latest-media img{width:100%;height:240px;object-position:50% 30%}
 }
 /* No photo: a card in the photo's place (news.csv's card_label and card), the photo's height, so the item takes
-   a photo's room and the carousel shows no hole. The takeover's idiom on its dark: names in the condensed display
-   face, times in mono, the label in its pink. Not gold: on this site gold means a State title. The type scales
+   a photo's room and the carousel shows no hole. The idiom of the State takeover (the home page's first screen,
+   November 29 to December 5, 2026) on its dark: names in the condensed display face, times in mono, the label in its
+   pink. Not gold: on this site gold means a State title. The type scales
    with the card (cqw), so a long name fits a narrow one. Screen readers skip it (aria-hidden in news.js); every
    word on it is also in the body. Top-aligned on wider screens, where a photo's top edge is. */
 .latest-card{display:flex;flex-direction:column;justify-content:center;width:340px;height:300px;padding:22px 24px;border-radius:6px;background:#0E0B0A;color:#F5F0ED;container-type:inline-size}
@@ -619,6 +620,17 @@ section.latest{padding-block:clamp(28px,4vw,44px)}
 .latest-card .lc-note{grid-column:1 / -1;margin-top:6px;font-family:var(--display);font-stretch:88%;font-weight:700;font-size:.6875rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(245,240,237,.6)}
 @media (min-width:641px){.latest-card{align-self:flex-start}}
 @media (max-width:640px){.latest-card{width:auto;height:240px;padding:18px 20px}}
+/* A roll call in place of the body (news.csv's roll_label and roll): the State champions item, since the takeover came
+   out on December 13, 2026. The takeover's idiom at carousel scale, on the page's light ground: the kicker in the
+   display face in red, then the names in the condensed display face with their places in mono, two columns in finish
+   order (down the first, then the second), hairlines between rows. Real text, unlike the card: screen readers read it.
+   The list is a size container and the names scale with it (cqw, as on the card), up to 26px: two columns of unbreakable
+   names would otherwise be wider than a 320–362px phone and push the whole carousel, and the page, sideways. */
+.latest-text p.latest-rk{margin:0;font-family:var(--display);font-stretch:88%;font-weight:800;font-size:.8125rem;line-height:1.4;letter-spacing:.12em;text-transform:uppercase;color:var(--red-ink)}
+.latest-roll{list-style:none;margin:2px 0 0;padding:0;max-width:28rem;columns:2;column-gap:clamp(14px,3vw,32px);container-type:inline-size}
+.latest-roll li{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:5px 0 4px;border-top:1px solid var(--line);break-inside:avoid}
+.latest-roll .n{font-family:var(--display);font-stretch:62%;font-weight:800;font-size:min(1.625rem,7.6cqw);line-height:1;text-transform:uppercase;color:var(--ink)}
+.latest-roll .p{font-family:var(--mono);font-size:.8125rem;color:var(--red-ink);white-space:nowrap}
 .latest-link{align-self:flex-start;font-family:var(--display);font-stretch:92%;font-weight:700;font-size:.8125rem;letter-spacing:.07em;text-transform:uppercase;text-decoration:none;color:var(--red-ink)}
 .latest-link::after{content:" →";content:" →" / ""}
 /* Latest as a carousel (news.js, two items or more). The items share one grid cell, so the block is as
@@ -795,55 +807,10 @@ figcaption .photo-credit{display:block;margin-top:2px;font-family:var(--display)
 .champ-gallery img{display:block;width:100%;height:auto;border-radius:6px;border:1px solid var(--line)}
 .champ-gallery figcaption{margin-top:6px;font-size:.875rem;line-height:1.45;color:var(--ink-3)}
 
-/* ---------- Takeover: the State championship roll call (index.html, through December 5, 2026 Pacific) ----------
-   README, "Dated cleanups": remove this block with the takeover markup. The page ships with the takeover shown and the
-   hero hidden, so it holds without JavaScript; from December 6 the inline script in index.html's <head> sets
-   html.takeover-off, which reverses it with no deploy. STATE CHAMPIONS leads, bigger than the names, so the first
-   second says what happened; "Monte Vista girls" says it was a team title before the places do, and "First time in school
-   history" says what it means ("1st of 24 teams" read like a field size). */
-.takeover{background:#0E0B0A;color:#F5F0ED;min-height:calc(100svh - 83px);display:flex;align-items:center;padding-block:clamp(20px,3vw,36px)}
-.takeover > .wrap{width:100%}
-.takeover + .hero{display:none}
-html.takeover-off .takeover{display:none}
-html.takeover-off .takeover + .hero{display:block}
-.tko-k{margin:0;font-family:var(--display);font-stretch:88%;font-weight:700;font-size:.8125rem;letter-spacing:.16em;text-transform:uppercase;color:#F3798A}
-.tko-h{margin:.08em 0 0;font-family:var(--display);font-stretch:62%;font-weight:800;text-transform:uppercase;font-size:clamp(4.2rem,11.6vw,9.6rem);line-height:.84;letter-spacing:-.005em}
-.tko-h a{color:#fff;text-decoration:none}
-.tko-h .tko-short{display:none}
-.tko-h a:hover{color:#fff;text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.08em}
-.tko-sub{margin:12px 0 0;font-family:var(--display);font-stretch:88%;font-weight:800;font-size:clamp(.9375rem,1.5vw,1.25rem);letter-spacing:.12em;text-transform:uppercase;color:#E8455C}
-.tko-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:clamp(20px,3vw,44px);align-items:end;margin-top:clamp(16px,2.2vw,26px)}
-.tko-roll{list-style:none;margin:0;padding:0}
-.tko-roll li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-top:1px solid rgba(245,240,237,.16)}
-.tko-roll .n{font-family:var(--display);font-stretch:62%;font-weight:800;text-transform:uppercase;font-size:clamp(2rem,5.2vh,3.9rem);line-height:.98;color:#F5F0ED}
-.tko-roll .p{font-family:var(--mono);font-size:.875rem;color:#F3798A;white-space:nowrap}
-.tko-go{margin:16px 0 0}
-.tko-go a{font-family:var(--display);font-weight:700;font-size:.8125rem;letter-spacing:.12em;text-transform:uppercase;color:#F3798A;text-decoration:none}
-.tko-go a:hover{text-decoration:underline}
-.tko-photo{margin:0}
-.tko-photo img{display:block;width:100%;height:auto}
-.tko-photo figcaption{margin-top:6px;font-size:.75rem;color:rgba(245,240,237,.55)}
-/* Phones (760px and narrower, where STATE CHAMPIONS can't hold one line): the heading reads STATE CHAMPS, sized to
-   fill the line; the kicker loses its dot and tightens to fit one line from 348px wide, balanced onto two below that;
-   the names are half the heading (each step about 2x: the 15px sub line, the names, the heading), so they read as a
-   list. Both wordings are in the HTML, never CSS-generated (screen readers, selection and in-page search all need the
-   text in the markup): the heading's .tko-long and .tko-short spans, one shown at each width, and the kicker's dot in
-   .tko-sep. */
-@media (max-width:760px){
-  .takeover{min-height:calc(100svh - 126px);align-items:flex-start}
-  .tko-k{font-size:.75rem;letter-spacing:.08em;text-wrap:balance}
-  .tko-sep,.tko-h .tko-long{display:none}
-  .tko-h .tko-short{display:inline}
-  .tko-h{font-size:16.4vw}
-  .tko-body{grid-template-columns:1fr;gap:16px}
-  .tko-roll li{padding-block:4px}
-  .tko-roll .n{font-size:min(8vw,2.5rem)}
-}
-
 /* ---------- State championship bar: above the sticky header on every page (README, "Dated cleanups") ----------
    It scrolls away with the page while the header stays: 36px on phones and 42px on wider screens, at the top of a page
    only. An inline script under it hides it from Monday, February 8, 2027, the first day of track practice; its markup comes
-   out of every page in one commit after that. While it shows, the takeover's full-screen height allows for it. */
+   out of every page in one commit after that. */
 .champ-bar{background:#0E0B0A;border-bottom:2px solid #C0102A}
 .champ-bar a{display:flex;align-items:center;justify-content:center;gap:10px;height:40px;padding:0 16px;color:#F5F0ED;text-decoration:none;font-family:var(--display);font-stretch:88%;font-weight:700;font-size:.8125rem;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;overflow:hidden}
 .champ-bar a:hover .cb-go,.champ-bar a:focus-visible .cb-go{text-decoration:underline}
@@ -855,9 +822,7 @@ html.takeover-off .takeover + .hero{display:block}
    the markup, decoration in CSS"). The plain content line is the fallback for browsers without that syntax. */
 .champ-bar .cb-t::before{content:"· ";content:"· " / ""}
 .champ-bar .cb-go::after{content:" →";content:" →" / ""}
-.champ-bar:not([hidden]) ~ main .takeover{min-height:calc(100svh - 125px)}
 @media (max-width:760px){
   .champ-bar a{height:34px;font-size:.75rem;gap:6px}
   .champ-bar .cb-t{display:none}
-  .champ-bar:not([hidden]) ~ main .takeover{min-height:calc(100svh - 162px)}
 }

@@ -1,11 +1,12 @@
 /* "Latest" on the home page (index.html): the newest news item, or a carousel
    of up to MAX_ITEMS of them, newest first.
    Reads assets/data/news.csv (date, headline, body, link_label, link_url,
-   image, image_alt, image_credit, card_label, card) and renders into
-   #latest. Needs csv.js first; photos.js (loaded after it) adds the photo
-   credit, from photo-credits.csv when the image is listed there, otherwise
-   from image_credit. An item with no photo shows its card, if it has one, in
-   the photo's place.
+   image, image_alt, image_credit, card_label, card, roll_label, roll) and
+   renders into #latest. Needs csv.js first; photos.js (loaded after it) adds
+   the photo credit, from photo-credits.csv when the image is listed there,
+   otherwise from image_credit. An item with no photo shows its card, if it
+   has one, in the photo's place. An item with a roll call shows it in place
+   of its body.
    One item renders as a single block with no controls. Two or more become a
    carousel that moves on every ROTATE_MS, with a pause button, previous/next
    arrows and a dot per item. They are plain buttons, so they work by keyboard;
@@ -71,17 +72,36 @@
       "</div>";
   }
 
+  // A roll call in place of the body: roll_label as its kicker (parts separated
+  // by "·"), then roll's rows, "name|place" separated by ";", in finish order.
+  // Real text, read by screen readers: each dot is hidden and read as a comma,
+  // and a comma sits between a name and its place (README, "Home page").
+  function rollHTML(item) {
+    var rows = (item.roll || "").split(";").map(function (r) {
+      return r.split("|").map(function (s) { return s.trim(); });
+    }).filter(function (r) { return r[0]; });
+    if (!rows.length) return "";
+    var parts = (item.roll_label || "").split("·").map(function (s) { return s.trim(); }).filter(Boolean);
+    return (parts.length ? '<p class="latest-rk">' + parts.map(function (s) {
+          return '<span class="nowrap">' + esc(s) + "</span>";
+        }).join('<span aria-hidden="true">&nbsp;&middot; </span><span class="sr-only">, </span>') + "</p>" : "") +
+      '<ol class="latest-roll" aria-label="Runners and their places">' + rows.map(function (r) {
+        return '<li><span class="n">' + esc(r[0]) + "</span>" +
+          (r[1] ? '<span class="sr-only">, </span><span class="p">' + esc(r[1]) + "</span>" : "") + "</li>";
+      }).join("") + "</ol>";
+  }
+
   // One item. A lone item is exactly this; a carousel slide adds a class and
   // the slide attributes.
   function itemHTML(item, cls, attrs) {
-    var href = safeUrl(item.link_url), src = safeUrl(item.image), card = src ? "" : cardHTML(item);
+    var href = safeUrl(item.link_url), src = safeUrl(item.image), card = src ? "" : cardHTML(item), roll = rollHTML(item);
     return '<div class="latest-item' + (src || card ? " has-media" : "") + (cls || "") + '"' + (attrs || "") + ">" +
         (src ? '<figure class="latest-media"><img src="' + esc(src) + '" alt="' + esc(item.image_alt) + '" loading="lazy" decoding="async"' +
           (item.image_credit ? ' data-credit="' + esc(item.image_credit) + '"' : "") + "></figure>" : card) +
         '<div class="latest-text">' +
           '<p class="eyebrow">Latest' + (item.date ? '<span aria-hidden="true"> &middot; </span><span class="sr-only">, </span>' + esc(formatDate(item.date)) : "") + "</p>" +
           "<h2>" + esc(item.headline) + "</h2>" +
-          (item.body ? "<p>" + esc(item.body) + "</p>" : "") +
+          (roll || (item.body ? "<p>" + esc(item.body) + "</p>" : "")) +
           (href ? '<a class="latest-link" href="' + esc(href) + '">' + esc(item.link_label || "Read more") + "</a>" : "") +
         "</div>" +
       "</div>";
