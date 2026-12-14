@@ -44,6 +44,13 @@ p{margin:0}
 
 /* ---------- header ---------- */
 .site-head{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--ground);border-bottom:1px solid var(--line)}
+/* Anchor jumps and keyboard focus stop below the sticky header instead of under it: the header's height at each width
+   (--head-h, measured: 83px from 1201px, 126-128 below, 140 below 355px where the name wraps), plus 12px. Without it an
+   archive entry opened from the schedule landed 108px under the header on a phone. */
+:root{--head-h:83px}
+@media (max-width:1200px){:root{--head-h:128px}}
+@media (max-width:360px){:root{--head-h:140px}}
+html{scroll-padding-top:calc(var(--head-h) + 12px)}
 .head-in{display:flex;align-items:center;gap:22px;min-height:82px;padding-block:12px}
 .mark{display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;margin-right:auto;min-width:0}
 .logo{height:48px;width:auto;filter:var(--logo-filter);flex-shrink:0}
@@ -823,13 +830,19 @@ figcaption .photo-credit{display:block;margin-top:2px;font-family:var(--display)
 .champ-gallery figcaption{margin-top:6px;font-size:.875rem;line-height:1.45;color:var(--ink-3)}
 
 /* ---------- State championship bar: above the sticky header on every page (README, "Dated cleanups") ----------
-   It scrolls away with the page while the header stays: 36px on phones and 42px on wider screens, at the top of a page
-   only. An inline script under it hides it from Monday, February 8, 2027, the first day of track practice; its markup comes
-   out of every page in one commit after that. */
-.champ-bar{background:#0E0B0A;border-bottom:2px solid #C0102A}
+   Sticky, like the header: the bar holds the top of the screen and the header sticks right under it. --cb-h is the bar's
+   height (36px on phones, 42px wider) and the header's offset, so the two can't drift apart and nothing overlaps. The
+   header takes the offset only while the bar shows, and the scroll padding adds the bar to the header's. An inline script
+   under the bar hides it from Monday, February 8, 2027, the first day of track practice, and the header goes back to the
+   top; the bar's markup and this whole block come out of every page in one commit after that. */
+:root{--cb-h:42px}
+@media (max-width:760px){:root{--cb-h:36px}}
+.champ-bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:#0E0B0A;border-bottom:2px solid #C0102A}
+.champ-bar:not([hidden]) ~ .site-head{top:calc(env(safe-area-inset-top,0px) + var(--cb-h))}
+html{scroll-padding-top:calc(var(--head-h) + var(--cb-h) + 12px)}
 /* The whole strip is the link: it lifts on hover and focus, "Relive the championship" underlines and its arrow steps
    forward. Gold (State-title gold) is the link's colour: 8.4:1 on the bar, 7.5:1 on its hover shade. */
-.champ-bar a{display:flex;align-items:center;justify-content:center;gap:10px;height:40px;padding:0 16px;color:#F5F0ED;text-decoration:none;font-family:var(--display);font-stretch:88%;font-weight:700;font-size:.8125rem;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;overflow:hidden;transition:background-color .15s}
+.champ-bar a{display:flex;align-items:center;justify-content:center;gap:10px;height:calc(var(--cb-h) - 2px);padding:0 16px;color:#F5F0ED;text-decoration:none;font-family:var(--display);font-stretch:88%;font-weight:700;font-size:.8125rem;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;overflow:hidden;transition:background-color .15s}
 .champ-bar a:hover,.champ-bar a:focus-visible{background:#1E1815}
 .champ-bar a:hover .cb-go,.champ-bar a:focus-visible .cb-go{text-decoration:underline;text-underline-offset:3px}
 .champ-bar a:focus-visible{outline:2px solid var(--gold);outline-offset:-4px}
@@ -843,7 +856,7 @@ figcaption .photo-credit{display:block;margin-top:2px;font-family:var(--display)
 .champ-bar a:hover .cb-go::after,.champ-bar a:focus-visible .cb-go::after{transform:translateX(3px)}
 @media (prefers-reduced-motion:reduce){.champ-bar a,.champ-bar .cb-go::after{transition:none}}
 @media (max-width:760px){
-  .champ-bar a{height:34px;font-size:.75rem;gap:6px}
+  .champ-bar a{font-size:.75rem;gap:6px}
   .champ-bar .cb-t{display:none}
 }
 /* "Relive the championship" made the line longer than the narrowest screens. Below 421px, and from 761 to 860px where
