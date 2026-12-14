@@ -168,6 +168,21 @@ section.tint{background:var(--surface)}
 @media (max-width:600px){.tb-titles{flex-direction:column;align-items:center}}
 .honors .title-banner + .lede,.honors.band .title-banner + .lede{margin-top:22px} /* the second outranks .honors.band .lede */
 .honors .title-banner + .honors-grid{margin-top:22px}
+/* The banner is a link to the State champions page (.tb-link), on the home page and the Cross Country page alike: the
+   same banner can't respond on one page and not the other. One link, "Relive the championship", whose ::before is
+   stretched over the whole banner, so the banner clicks as one and a screen reader hears one short link after the title.
+   Hover and keyboard focus turn the inner frame from the red hairline to a 2px gold edge (--gold-ink, 4.48:1 on the
+   ivory, over the 3:1 an edge needs; plain gold is 2.1:1 there). The words stay dark: --gold-ink is just under the 4.5
+   small text needs. The resting underline is plain gold at 2.1:1, as decoration: the words and the arrow mark the link.
+   The banner's clip-path would cut off an outline, so the frame is the focus ring. */
+.title-banner .tb-go{display:inline-block;margin-top:16px;font-family:var(--display);font-stretch:88%;font-weight:800;font-size:.8125rem;letter-spacing:.14em;text-transform:uppercase;color:#16110F;text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:6px}
+.title-banner .tb-go::before{content:"";position:absolute;inset:0;z-index:1}
+.title-banner .tb-go::after{content:"→";content:"→" / "";display:inline-block;margin-left:.4em;color:var(--gold-ink);transition:transform .15s}
+.title-banner .tb-go:focus-visible{outline:none}
+.tb-link:hover::before,.tb-link:focus-within::before{border:2px solid var(--gold-ink)}
+.tb-link:hover .tb-go,.tb-link:focus-within .tb-go{text-decoration-color:var(--gold-ink)}
+.tb-link:hover .tb-go::after,.tb-link:focus-within .tb-go::after{transform:translateX(3px)}
+@media (prefers-reduced-motion:reduce){.title-banner .tb-go::after{transition:none}}
 
 /* ---------- steps ---------- */
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
@@ -812,17 +827,28 @@ figcaption .photo-credit{display:block;margin-top:2px;font-family:var(--display)
    only. An inline script under it hides it from Monday, February 8, 2027, the first day of track practice; its markup comes
    out of every page in one commit after that. */
 .champ-bar{background:#0E0B0A;border-bottom:2px solid #C0102A}
-.champ-bar a{display:flex;align-items:center;justify-content:center;gap:10px;height:40px;padding:0 16px;color:#F5F0ED;text-decoration:none;font-family:var(--display);font-stretch:88%;font-weight:700;font-size:.8125rem;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;overflow:hidden}
-.champ-bar a:hover .cb-go,.champ-bar a:focus-visible .cb-go{text-decoration:underline}
-.champ-bar a:focus-visible{outline:2px solid #F3798A;outline-offset:-4px}
+/* The whole strip is the link: it lifts on hover and focus, "Relive the championship" underlines and its arrow steps
+   forward. Gold (State-title gold) is the link's colour: 8.4:1 on the bar, 7.5:1 on its hover shade. */
+.champ-bar a{display:flex;align-items:center;justify-content:center;gap:10px;height:40px;padding:0 16px;color:#F5F0ED;text-decoration:none;font-family:var(--display);font-stretch:88%;font-weight:700;font-size:.8125rem;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;overflow:hidden;transition:background-color .15s}
+.champ-bar a:hover,.champ-bar a:focus-visible{background:#1E1815}
+.champ-bar a:hover .cb-go,.champ-bar a:focus-visible .cb-go{text-decoration:underline;text-underline-offset:3px}
+.champ-bar a:focus-visible{outline:2px solid var(--gold);outline-offset:-4px}
 .champ-bar .cb-k{color:#fff;font-weight:800}
 .champ-bar .cb-t{color:rgba(245,240,237,.75);font-weight:600}
-.champ-bar .cb-go{color:#F3798A;margin-left:8px}
+.champ-bar .cb-go{color:var(--gold);margin-left:8px}
 /* The bar's dot and arrow are decoration: CSS, with an empty alternative so screen readers skip them (README, "Words in
    the markup, decoration in CSS"). The plain content line is the fallback for browsers without that syntax. */
 .champ-bar .cb-t::before{content:"· ";content:"· " / ""}
-.champ-bar .cb-go::after{content:" →";content:" →" / ""}
+.champ-bar .cb-go::after{content:"→";content:"→" / "";display:inline-block;margin-left:.4em;transition:transform .15s}
+.champ-bar a:hover .cb-go::after,.champ-bar a:focus-visible .cb-go::after{transform:translateX(3px)}
+@media (prefers-reduced-motion:reduce){.champ-bar a,.champ-bar .cb-go::after{transition:none}}
 @media (max-width:760px){
   .champ-bar a{height:34px;font-size:.75rem;gap:6px}
   .champ-bar .cb-t{display:none}
 }
+/* "Relive the championship" made the line longer than the narrowest screens. Below 421px, and from 761 to 860px where
+   the middle text shows, the letters narrow (Archivo's width axis) so the strip stays one line, with at least 16px to
+   spare at every width from 320 to 1280. The bar centres its line, so an overflow would clip both ends. (The old wording
+   was already clipped at 320-342 and 761-771px.) */
+@media (max-width:420px){.champ-bar a{font-stretch:68%;letter-spacing:.06em;padding:0 10px;gap:5px}.champ-bar .cb-go{margin-left:4px}}
+@media (min-width:761px) and (max-width:860px){.champ-bar a{font-stretch:75%;letter-spacing:.07em}}
