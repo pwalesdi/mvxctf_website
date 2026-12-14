@@ -111,17 +111,22 @@ html{scroll-padding-top:calc(var(--head-h) + 12px)}
 .hero-scrim{position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,7,6,.9) 0%,rgba(10,7,6,.72) 18%,rgba(10,7,6,.28) 36%,rgba(10,7,6,0) 52%)}
 @media (max-width:760px){.hero-scrim{background:linear-gradient(0deg,rgba(10,7,6,.92) 0%,rgba(10,7,6,.75) 26%,rgba(10,7,6,.25) 48%,rgba(10,7,6,0) 62%)}}
 .hero-copy{position:absolute;inset:0;display:flex;align-items:flex-end;padding-block:clamp(18px,2.6vw,30px)}
-.hero-copy .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"eyebrow eyebrow" "title cta" "credit credit";column-gap:28px;row-gap:8px;align-items:end}
+/* One column at every width: label, headline, the buttons on their own row, caption. */
+.hero-copy .wrap{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"eyebrow" "title" "cta" "credit";row-gap:8px}
 .hero-copy .eyebrow{grid-area:eyebrow;color:rgba(255,255,255,.72)}
 .hero-copy h1{grid-area:title;color:#fff;font-size:clamp(2.5rem,5vw,4.25rem);line-height:.95}
-.hero-cta{grid-area:cta;display:flex;flex-wrap:nowrap;gap:10px;margin:0 0 4px}
+.hero-cta{grid-area:cta;display:flex;flex-wrap:wrap;gap:10px;margin:0 0 4px}
 .hero-copy .credit{grid-area:credit}
 @media (max-width:760px){
-  .hero-copy .wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"eyebrow" "title" "cta" "credit";row-gap:10px}
+  .hero-copy .wrap{row-gap:10px}
   .hero-copy h1{font-size:clamp(1.75rem,9vw,2.25rem);white-space:nowrap}
-  .hero-cta{flex-wrap:wrap;gap:8px}
+  .hero-cta{gap:8px}
   .hero-cta .btn{padding:10px 14px}
 }
+/* Below 358px, narrower letters keep the first two buttons side by side, so the three stay on two rows down to
+   320px: a third row would lift the headline across the photo's subject. In Chrome the two part below 351px;
+   the rest is slack for browsers that set the text wider. (README, "Home page".) */
+@media (max-width:357px){.hero-cta .btn{padding:10px 12px;font-stretch:78%;letter-spacing:.06em}}
 .credit{font-family:var(--display);font-stretch:90%;font-size:.6875rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.58)}
 
 .btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--display);font-stretch:92%;font-weight:700;font-size:.8125rem;letter-spacing:.07em;text-transform:uppercase;text-decoration:none;padding:12px 20px;border-radius:4px;border:1px solid transparent;transition:.15s ease}
