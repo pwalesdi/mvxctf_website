@@ -14,7 +14,7 @@
      Its file is the only schedule that changes; past seasons are frozen.
      Also mark it "yes" in the current column of assets/data/seasons.csv.
      =================================================================== */
-  var CURRENT_SEASON = "2026-xc";
+  var CURRENT_SEASON = "2027-track";
 
   /* The season the home page shows (hero photos and headline), shared with the
      hero as window.MVSeason = { id, sport: "xc" | "track", year, fromDate }.
@@ -61,14 +61,16 @@
   var SEASONS_URL = "/assets/data/seasons.csv";
 
   // Athletic.net team pages, used only as the fallback when a file can't load.
+  // When nothing loads at all, the link is the current season's sport.
   var ATHLETIC = {
     XC: "https://www.athletic.net/team/1027/cross-country/2026",
     TF: "https://www.athletic.net/team/1027/track-and-field-outdoor/2026"
   };
+  var ATHLETIC_NOW = /-xc(-|$)/.test(CURRENT_SEASON) ? ATHLETIC.XC : ATHLETIC.TF;
 
   var app0 = document.getElementById("schedule-app"), next0 = document.getElementById("next-meet");
   if (!window.MVCSV) {
-    if (app0) app0.innerHTML = '<p class="sched-status">The schedule couldn’t load. See the full schedule on <a href="' + ATHLETIC.XC + '">Athletic.net</a>.</p>';
+    if (app0) app0.innerHTML = '<p class="sched-status">The schedule couldn’t load. See the full schedule on <a href="' + ATHLETIC_NOW + '">Athletic.net</a>.</p>';
     if (next0) next0.parentNode.removeChild(next0);
     return;
   }
@@ -349,7 +351,7 @@
         }).catch(function () {
           if (shown !== id) return;
           body.innerHTML = '<p class="sched-status">This season couldn’t load. See the <a href="/results-archive.html">results archive</a> or <a href="' +
-            esc(ATHLETIC[s.sport] || ATHLETIC.XC) + '">Athletic.net</a>.</p>';
+            esc(ATHLETIC[s.sport] || ATHLETIC_NOW) + '">Athletic.net</a>.</p>';
         });
       }
 
@@ -363,7 +365,7 @@
       window.addEventListener("popstate", function () { show(wanted()); });
       show(wanted());
     }).catch(function () {
-      app.innerHTML = '<p class="sched-status">The schedule couldn’t load. See the full schedule on <a href="' + ATHLETIC.XC + '">Athletic.net</a>.</p>';
+      app.innerHTML = '<p class="sched-status">The schedule couldn’t load. See the full schedule on <a href="' + ATHLETIC_NOW + '">Athletic.net</a>.</p>';
     });
   }
 

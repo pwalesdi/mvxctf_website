@@ -97,7 +97,7 @@ p{margin:0}
 .hero-media{position:relative;width:100%;height:480px;max-width:100%;overflow:hidden} /* desktop: fixed height so the Latest item and schedule sit near the fold */
 @media (max-width:760px){.hero-media{height:auto;aspect-ratio:4/5}}
 .hero-media picture{display:contents} /* hero.js wraps the photo in a <picture> for its phone version */
-.hero-media img{width:100%;height:100%;object-fit:cover;object-position:var(--hero-focus,50% 0%)} /* focal point per photo from assets/data/hero.csv; the default hero is top-anchored: the runners' heads reach the top edge of the photo */
+.hero-media img{width:100%;height:100%;object-fit:cover;object-position:var(--hero-focus,39% 55%)} /* focal point per photo from assets/data/hero.csv; the fallback is the default hero's own (Padilla 800m, its row's focus), since it shows without hero.js */
 /* The text sits in a band along the bottom, so a subject anywhere in the upper half stays clear of it
    (portrait photos fill the width, so a headline in the middle of the left side covered them).
    The scrim darkens only the bottom of the photo, behind the band. */
